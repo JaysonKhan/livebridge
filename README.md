@@ -325,7 +325,8 @@ builds the app, runs the engine core's tests and attaches `JK-LiveBridge-<versio
    **Meeting source** (open the call first, then press **Refresh**).
 4. Read the disclosure sentence to the other participant, confirm, and start the session.
 
-The full walkthrough, including troubleshooting, is in [`docs/setup-guide.md`](docs/setup-guide.md) (in Uzbek).
+For fixes on macOS and Windows, see the [English troubleshooting guide](docs/troubleshooting.md).
+The [full setup walkthrough](docs/setup-guide.md) is in Uzbek.
 
 ## Configuration
 
