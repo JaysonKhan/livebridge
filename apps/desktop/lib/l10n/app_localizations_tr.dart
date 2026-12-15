@@ -76,6 +76,25 @@ class AppLocalizationsTr extends AppLocalizations {
   String get errDeviceRemoved => 'Bir ses cihazının bağlantısı kesildi.';
 
   @override
+  String get errDeviceOpen =>
+      'Bir ses cihazı açılamadı. Bağlı olduğunu ve başka bir uygulamanın onu kullanmadığını kontrol edin.';
+
+  @override
+  String errDeviceVirtualMic(String name) {
+    return '\"$name\" sanal mikrofonu açılamadı. Başka bir uygulamanın ona ses çalmadığını kontrol edin: toplantı uygulamasında hoparlör olarak kulaklığınız seçili olmalı.';
+  }
+
+  @override
+  String errDeviceHeadphones(String name) {
+    return '\"$name\" kulaklığı açılamadı. Bağlı olduğunu ve başka bir uygulamanın onu kullanmadığını kontrol edin.';
+  }
+
+  @override
+  String errDeviceMicrophone(String name) {
+    return '\"$name\" mikrofonu açılamadı. Bağlı olduğunu ve başka bir uygulamanın onu kullanmadığını kontrol edin.';
+  }
+
+  @override
   String get errGatewayUnreachable =>
       'Gateway\'e ulaşılamıyor. Gateway adresini ve internet bağlantınızı kontrol edin.';
 

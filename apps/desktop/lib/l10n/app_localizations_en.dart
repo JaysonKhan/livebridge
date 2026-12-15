@@ -76,6 +76,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errDeviceRemoved => 'An audio device was disconnected.';
 
   @override
+  String get errDeviceOpen =>
+      'An audio device could not be opened. Check that it is connected and that no other app holds it.';
+
+  @override
+  String errDeviceVirtualMic(String name) {
+    return 'The virtual microphone \"$name\" could not be opened. Check that no other app plays into it: in the meeting app, the speaker should be your headphones.';
+  }
+
+  @override
+  String errDeviceHeadphones(String name) {
+    return 'The headphones \"$name\" could not be opened. Check that they are connected and that no other app holds them.';
+  }
+
+  @override
+  String errDeviceMicrophone(String name) {
+    return 'The microphone \"$name\" could not be opened. Check that it is connected and that no other app holds it.';
+  }
+
+  @override
   String get errGatewayUnreachable => 'Cannot reach the gateway. Check the gateway URL and your internet connection.';
 
   @override

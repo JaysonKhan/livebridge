@@ -343,6 +343,10 @@ void main() {
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull, reason: error);
     }
+    // The longest error sentence, with a device name in it.
+    await push(const ErrorEvent(code: 'device', message: 'raw', fatal: true, device: 'virtual_mic'));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull, reason: 'device');
   }
 
   /// The chip of the two other connections, and the summary line with a long address.

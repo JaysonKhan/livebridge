@@ -76,6 +76,25 @@ class AppLocalizationsUz extends AppLocalizations {
   String get errDeviceRemoved => 'Audio qurilma uzildi.';
 
   @override
+  String get errDeviceOpen =>
+      'Audio qurilmani ochib bo\'lmadi. U ulanganini va boshqa dastur uni band qilmaganini tekshiring.';
+
+  @override
+  String errDeviceVirtualMic(String name) {
+    return '\"$name\" virtual mikrofonini ochib bo\'lmadi. Unga boshqa dastur ovoz chiqarmayotganini tekshiring: uchrashuv ilovasida karnay sifatida naushnigingiz tanlangan bo\'lsin.';
+  }
+
+  @override
+  String errDeviceHeadphones(String name) {
+    return '\"$name\" naushnigini ochib bo\'lmadi. U ulanganini va boshqa dastur uni band qilmaganini tekshiring.';
+  }
+
+  @override
+  String errDeviceMicrophone(String name) {
+    return '\"$name\" mikrofonini ochib bo\'lmadi. U ulanganini va boshqa dastur uni band qilmaganini tekshiring.';
+  }
+
+  @override
   String get errGatewayUnreachable => 'Gateway\'ga ulanib bo\'lmadi. Gateway manzilini va internetni tekshiring.';
 
   @override

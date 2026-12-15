@@ -307,9 +307,10 @@ void Engine::start_session(EngineConfig config) {
     return;
   }
   HostError error;
-  if (!open_audio(config, error)) {
+  const char* device = nullptr;
+  if (!open_audio(config, error, device)) {
     release_audio();
-    emit_error(error.code.empty() ? "error" : error.code, error.message, true);
+    emit_error(error.code.empty() ? "error" : error.code, error.message, true, nullptr, device);
     return;
   }
   config_ = std::move(config);
@@ -323,7 +324,7 @@ void Engine::start_session(EngineConfig config) {
 
 /// Checks the whole route first, then opens the sinks, the microphone and the meeting source. On failure the
 /// caller closes whatever was opened.
-bool Engine::open_audio(const EngineConfig& config, HostError& error) {
+bool Engine::open_audio(const EngineConfig& config, HostError& error, const char*& device) {
   // The same device must never be both where translated speech is written and where anything is captured or
   // monitored, or the call would hear itself.
   if (config.virtual_mic_uid) {
@@ -348,19 +349,25 @@ bool Engine::open_audio(const EngineConfig& config, HostError& error) {
     return refuse(error, "no_microphone", "the selected microphone is not available");
 
   // `error` is preset before each call, so a host that only answers "no" still produces a usable error event.
+  // `device` names the one being opened, so the app can say which in the user's language: a host's own message
+  // (WASAPI's "The output device cannot be opened") does not tell the virtual microphone from the headphones.
   if (speak_out) {
     error = {"device", "cannot open the virtual microphone device"};
+    device = "virtual_mic";
     if (!host_.open_sink(Direction::out, *config.virtual_mic_uid, error)) return false;
     sink_open_[0] = true;
   }
   if (speak_in) {
     error = {"device", "cannot open the output device for incoming audio"};
+    device = "headphones";
     if (!host_.open_sink(Direction::in, config.headphones_uid, error)) return false;
     sink_open_[1] = true;
   }
   error = {"device", "cannot open the microphone"};
+  device = "microphone";
   if (!host_.open_microphone(config.mic_uid, error)) return false;
   mic_open_ = true;
+  device = nullptr;
   if (incoming_enabled) {
     error = {"source_gone", "cannot capture the meeting app; pick it again"};
     if (!host_.open_source(config.source_pids, error)) return false;
@@ -932,9 +939,11 @@ void Engine::emit_state(std::uint64_t now) {
   emit(event);
 }
 
-void Engine::emit_error(const std::string& code, const std::string& message, bool fatal, const char* direction) {
+void Engine::emit_error(const std::string& code, const std::string& message, bool fatal, const char* direction,
+                        const char* device) {
   Json event = object({{"type", "error"}, {"code", code}, {"message", message}, {"fatal", fatal}});
   if (direction) event.set("direction", direction);
+  if (device) event.set("device", device);
   emit(event);
 }
 

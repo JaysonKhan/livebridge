@@ -48,6 +48,9 @@ void main() {
 
       final err = BridgeEvent.fromMap({'type': 'error', 'code': 'x', 'message': 'boom', 'fatal': true});
       expect((err as ErrorEvent).fatal, isTrue);
+      expect(err.device, isNull);
+      final device = BridgeEvent.fromMap({'type': 'error', 'code': 'device', 'message': 'x', 'device': 'headphones'});
+      expect((device as ErrorEvent).device, 'headphones');
     });
 
     test('ignores unknown or malformed events', () {
@@ -97,6 +100,33 @@ void main() {
       expect(const SetupState(devices: [blackHole16, blackHole2]).virtualMic?.uid, 'bh2');
       expect(const SetupState(devices: [blackHole16]).virtualMic?.uid, 'bh16');
       expect(const SetupState(devices: [voicemeeter, realtek]).virtualMic, isNull);
+    });
+
+    test('a multichannel cable is the virtual mic only when there is no other one', () {
+      // While VB-CABLE is being installed, its CABLE Input is briefly named like any speaker; its 16-channel endpoint
+      // was then picked and could not be opened (2026-12-15).
+      const cable16 = AudioDevice(
+        uid: 'c16',
+        name: 'CABLE In 16 Ch (VB-Audio Virtual Cable)',
+        outputChannels: 2,
+        transport: 'virtual',
+      );
+      const cable16Renamed = AudioDevice(
+        uid: 'c16b',
+        name: 'CABLE In 16ch (VB-Audio Virtual Cable)',
+        outputChannels: 2,
+        transport: 'virtual',
+      );
+      const unnamedInput = AudioDevice(
+        uid: 'un',
+        name: 'Динамики (VB-Audio Virtual Cable)',
+        outputChannels: 2,
+        transport: 'virtual',
+      );
+      expect(const SetupState(devices: [cable16, unnamedInput, cableOutput]).virtualMic?.uid, 'un');
+      expect(const SetupState(devices: [cable16Renamed, unnamedInput]).virtualMic?.uid, 'un');
+      expect(const SetupState(devices: [cable16Renamed, cableInput]).virtualMic?.uid, 'ci');
+      expect(const SetupState(devices: [cable16, cableOutput]).virtualMic?.uid, 'c16');
     });
   });
 

@@ -116,7 +116,7 @@ Each event is a map with a `type` key.
 | `meters` | `mic` double, `source` double (dBFS, −120 = silence), `outQueueMs` double, `inQueueMs` double — about 10 per second |
 | `balance` | `balanceUnits` int — the account's remaining balance, from the gateway's `account.balance`; the app shows it as minutes |
 | `metrics` | `direction`, `turnId`, optional ints `e2eMs` (PTT release → first audible sample, client clock), `sttCommitMs`, `translateFirstMs`, `translateTotalMs`, `ttsFirstAudioMs`, `ttsTotalMs`, `audioMs` |
-| `error` | `code` String, `message` String, `direction` String?, `fatal` bool |
+| `error` | `code` String, `message` String, `direction` String?, `fatal` bool, `device` String? (with code `device` when a session cannot open one of its devices: `virtual_mic`, `headphones` or `microphone`, so the app can name it in the user's language — a host's own message does not tell them apart. Sent by the Windows host; the macOS host leaves it out and the app then shows a general sentence) |
 | `devicesChanged` | — (re-query `listDevices`) |
 
 `translationDelta` text is the incremental piece; `partial` text replaces the previous partial for that turn.

@@ -240,7 +240,23 @@ class _ErrorStrip extends ConsumerWidget {
       case 'session_limit' when hosted:
         return banner(Icons.hourglass_empty, l.bannerSessionLimit, StatusSeverity.caution);
     }
-    final sentence = l.errorMessage(error.code, ref.watch(hostPlatformProvider), connection: connection);
+    final deviceName = ref.watch(
+      setupProvider.select(
+        (s) => switch (error.device) {
+          'virtual_mic' => s.virtualMic,
+          'headphones' => s.deviceByUid(s.headphonesUid),
+          'microphone' => s.deviceByUid(s.micUid),
+          _ => null,
+        }?.name,
+      ),
+    );
+    final sentence = l.errorMessage(
+      error.code,
+      ref.watch(hostPlatformProvider),
+      connection: connection,
+      device: error.device,
+      deviceName: deviceName,
+    );
     return banner(
       Icons.error_outline,
       '${error.code}: ${sentence ?? error.message}'

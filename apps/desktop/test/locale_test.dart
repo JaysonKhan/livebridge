@@ -94,6 +94,33 @@ void main() {
       expect(find.textContaining('TTS provider'), findsNothing);
     });
 
+    testWidgets('a device that cannot be opened is named in the user\'s language', (tester) async {
+      await pumpApp(tester, forceLocale: const Locale('uz'));
+      await push(
+        const ErrorEvent(
+          code: 'device',
+          message: 'The output device cannot be opened (setting up the stream, HRESULT 0x8889000A).',
+          fatal: true,
+          device: 'virtual_mic',
+        ),
+      );
+      expect(find.textContaining('device: "BlackHole 2ch" virtual mikrofonini ochib bo\'lmadi.'), findsOneWidget);
+      expect(find.textContaining('HRESULT'), findsNothing);
+
+      await push(const ErrorEvent(code: 'device', message: 'raw', fatal: true, device: 'headphones'));
+      expect(find.textContaining('device: "AirPods" naushnigini ochib bo\'lmadi.'), findsOneWidget);
+
+      // A host that does not say which device (macOS today, a test tone): still the user's language.
+      await push(const ErrorEvent(code: 'device', message: 'cannot open that output device'));
+      expect(
+        find.text(
+          "device: Audio qurilmani ochib bo'lmadi. U ulanganini va boshqa dastur uni band qilmaganini "
+          'tekshiring.',
+        ),
+        findsOneWidget,
+      );
+    });
+
     testWidgets('an unknown code falls back to the raw message', (tester) async {
       await pumpApp(tester, forceLocale: const Locale('ru'));
       await push(const ErrorEvent(code: 'mystery', message: 'Something odd'));

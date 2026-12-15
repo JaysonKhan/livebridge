@@ -64,8 +64,15 @@ extension AppLocalizationsLabels on AppLocalizations {
 
   /// A localized message for a known engine/gateway error code, or null (the caller then shows the raw message).
   /// [connection] words the refusals by how the session was paid for: an own gateway's token, the hosted service
-  /// with an account, or with the user's own keys.
-  String? errorMessage(String code, HostPlatform platform, {ConnectionMode? connection}) => switch (code) {
+  /// with an account, or with the user's own keys. [device] and [deviceName] name the device a `device` error is
+  /// about (see `ErrorEvent.device`); without them the sentence is a general one.
+  String? errorMessage(
+    String code,
+    HostPlatform platform, {
+    ConnectionMode? connection,
+    String? device,
+    String? deviceName,
+  }) => switch (code) {
     'provider_unavailable' => errProviderUnavailable,
     'translation_failed' => errTranslationFailed,
     'translation_rejected' => errTranslationRejected,
@@ -77,6 +84,12 @@ extension AppLocalizationsLabels on AppLocalizations {
     'playback_overflow' => errPlaybackOverflow,
     'source_gone' => errSourceGone,
     'device_removed' => errDeviceRemoved,
+    'device' => switch ((device, deviceName)) {
+      ('virtual_mic', final String name) => errDeviceVirtualMic(name),
+      ('headphones', final String name) => errDeviceHeadphones(name),
+      ('microphone', final String name) => errDeviceMicrophone(name),
+      _ => errDeviceOpen,
+    },
     // The hosted service's address is built in: only the own gateway's can be wrong.
     'gateway_unreachable' =>
       connection == ConnectionMode.account || connection == ConnectionMode.keys

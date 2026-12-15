@@ -697,6 +697,15 @@ static std::string refusal(const Json& map, const std::function<void(FakeHost&)>
   return s.events.empty() ? "" : str(s.events[0], "code");
 }
 
+/// The `device` field of the error a start ends with: which of the session's devices could not be opened.
+static std::string failed_device(const Json& map, const std::function<void(FakeHost&)>& arrange) {
+  Session s;
+  arrange(s.host);
+  CHECK(s.engine.start(map));
+  CHECK(s.events.size() == 1 && str(s.events[0], "type") == "error");
+  return s.events.empty() || !has(s.events[0], "device") ? "" : str(s.events[0], "device");
+}
+
 static void test_unusable_routes_are_refused() {
   Json map = settings("bidirectional", "manual");
   map.set("virtualMicUid", "mic");
@@ -727,6 +736,17 @@ static void test_unusable_routes_are_refused() {
         }) == "wasapi");
   CHECK(refusal(both_ways, [](FakeHost& host) { host.sink_fails[1] = true; }) == "device");
   CHECK(refusal(captions, [](FakeHost& host) { host.source_fails = true; }) == "source_gone");
+
+  // The error names the device that could not be opened, whatever text the host gave: the app says it in the user's
+  // language. A refusal that is not about opening a device names none.
+  CHECK(failed_device(both_ways, [](FakeHost& host) { host.sink_fails[0] = true; }) == "virtual_mic");
+  CHECK(failed_device(both_ways, [](FakeHost& host) { host.sink_fails[1] = true; }) == "headphones");
+  CHECK(failed_device(both_ways, [](FakeHost& host) {
+          host.mic_fails = true;
+          host.failure = {"device", "The input device cannot be opened"};
+        }) == "microphone");
+  CHECK(failed_device(captions, [](FakeHost& host) { host.source_fails = true; }).empty());
+  CHECK(failed_device(both_ways, [](FakeHost& host) { host.devices.erase("cable"); }).empty());
 
   // A device that is not needed is not looked at: captions play nothing, and without a meeting app neither does
   // the incoming direction.

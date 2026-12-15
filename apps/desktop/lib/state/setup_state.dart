@@ -164,12 +164,20 @@ class SetupState {
   List<AudioDevice> get outputDevices => devices.where((d) => d.outputChannels > 0 && !d.isVirtual).toList();
 
   /// The virtual cable the translated speech is played into, so it needs output channels: VB-CABLE's "CABLE Input"
-  /// on Windows, BlackHole on macOS (preferring the 2ch variant).
+  /// on Windows, BlackHole on macOS (preferring the 2ch variant). A multichannel variant ("CABLE In 16ch",
+  /// "BlackHole 16ch") only when there is no other cable: while VB-CABLE is being installed its CABLE Input is briefly
+  /// named like any speaker, and the 16-channel endpoint picked instead could not be opened.
   AudioDevice? get virtualMic {
     final cables = devices.where((d) => d.isVirtualCable && d.outputChannels > 0).toList();
     bool named(AudioDevice d, String part) => d.name.toLowerCase().contains(part);
+    bool multichannel(AudioDevice d) {
+      final channels = RegExp(r'(\d+)\s*ch\b', caseSensitive: false).firstMatch(d.name);
+      return channels != null && int.parse(channels[1]!) > 2;
+    }
+
     return cables.where((d) => named(d, 'cable input')).firstOrNull ??
         cables.where((d) => named(d, '2ch')).firstOrNull ??
+        cables.where((d) => !multichannel(d)).firstOrNull ??
         cables.firstOrNull;
   }
 
