@@ -12,6 +12,7 @@ add_executable(${BINARY_NAME} WIN32
   "file_dialogs.cpp"
   "flutter_window.cpp"
   "gateway_socket.cpp"
+  "language_names.cpp"
   "livebridge_channels.cpp"
   "main.cpp"
   "settings_store.cpp"
