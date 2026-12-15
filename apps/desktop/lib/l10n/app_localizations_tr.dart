@@ -52,7 +52,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get errTranslationFailed => 'Bir cümle çevrilemedi.';
 
   @override
-  String get errTranslationRejected => 'Çeviri kullanılamaz çıktı, bu yüzden seslendirilmedi.';
+  String get errTranslationRejected => 'Çeviri kullanılamaz durumda geldi, bu yüzden hiçbir şey seslendirilmedi.';
 
   @override
   String get errTtsFailed => 'Bir cümle seslendirilemedi.';
@@ -67,7 +67,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get errSynthesisCongested => 'Ses hizmeti yoğun; konuşma gecikebilir.';
 
   @override
-  String get errPlaybackOverflow => 'Çalmayı bekleyen çok fazla ses var; bir kısmı atlandı.';
+  String get errPlaybackOverflow => 'Oynatılmayı bekleyen çok fazla ses var; bir kısmı atlandı.';
 
   @override
   String get errSourceGone => 'Toplantı uygulaması ses çalmayı bıraktı veya kapatıldı.';
@@ -316,7 +316,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get turnVadTitle => 'Otomatik: VAD';
 
   @override
-  String get turnVadDesc => 'Duraklattığınızda konuşmanızı gönderir.';
+  String get turnVadDesc => 'Duraksadığınızda konuşmanızı gönderir.';
 
   @override
   String get turnPredictionTitle => 'Otomatik: konuşma sonu tahmini';
@@ -586,7 +586,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get muteIncoming => 'Gelen sesi sessize al';
 
   @override
-  String get bypassLabel => 'Mikrofonu doğrudan aktarma';
+  String get bypassLabel => 'Doğrudan mikrofon aktarımı';
 
   @override
   String switchOn(String label) {
@@ -606,7 +606,7 @@ class AppLocalizationsTr extends AppLocalizations {
       'Bu modda sesiniz çeviri yapılmadan görüşmeye gider. Yalnızca doğrudan konuşmak istediğinizde kullanın.';
 
   @override
-  String get bypassTurnOn => 'Bypass\'ı aç';
+  String get bypassTurnOn => 'Doğrudan aktarımı aç';
 
   @override
   String get pttSemantics => 'Bas-konuş. Konuşurken basılı tutun.';
@@ -633,10 +633,10 @@ class AppLocalizationsTr extends AppLocalizations {
   String get talkHoldHeld => 'Konuşun… bırakınca gönderilir';
 
   @override
-  String get talkListening => 'Dinliyorum — duraklayınca kendisi gönderir';
+  String get talkListening => 'Dinleniyor — her duraksamada gönderilir';
 
   @override
-  String get talkTranslationPlaying => 'Çeviri çalınıyor — bitince yeniden dinliyorum';
+  String get talkTranslationPlaying => 'Çeviri oynatılıyor — bitince yeniden dinlenecek';
 
   @override
   String get talkMuted => 'Mikrofon kapalı — hiçbir şey gönderilmiyor';
@@ -679,7 +679,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get exportConsentBody =>
-      'Dosya yalnızca sizin değil, karşı tarafın sözlerini de içerecek. Bunu kabul ettiğini onaylayın.';
+      'Dosya yalnızca sizin değil, karşı tarafın sözlerini de içerecek. Karşı tarafın buna onay verdiğini doğrulayın.';
 
   @override
   String get exportConsentConfirm => 'Kabul etti — dışa aktar';
@@ -729,7 +729,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get analyticsTitle => 'Analitik';
 
   @override
-  String get analyticsSubtitle => 'Oturumlarınız hakkında sayılar — asla metin değil';
+  String get analyticsSubtitle => 'Oturumlarınızla ilgili sayılar — söylenenler asla kaydedilmez';
 
   @override
   String get analyticsPrivacy =>
@@ -813,12 +813,12 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String analyticsRatedGood(int count) {
-    return 'İyi diye puanlanan: $count';
+    return 'İyi olarak puanlanan: $count';
   }
 
   @override
   String analyticsRatedBad(int count) {
-    return 'Kötü diye puanlanan: $count';
+    return 'Kötü olarak puanlanan: $count';
   }
 
   @override
@@ -1018,7 +1018,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get voicesUnauthorized => 'Gateway jetonu reddetti.';
 
   @override
-  String get voicesUnsupported => 'Bu gateway sesleri listeleyemiyor. Ses seçmek için onu güncelleyin.';
+  String get voicesUnsupported => 'Bu gateway sesleri listeleyemiyor. Ses seçebilmek için gateway\'i güncelleyin.';
 
   @override
   String get voicesUnavailable => 'Ses listesi şu anda kullanılamıyor.';
@@ -1036,10 +1036,10 @@ class AppLocalizationsTr extends AppLocalizations {
   String get onboardingTitle => 'Gerçek zamanlı tercüman';
 
   @override
-  String get onboardingSubtitle => 'Giriş yapın ve 5 dakikayı ücretsiz deneyin';
+  String get onboardingSubtitle => 'Giriş yapın, 5 dakika ücretsiz deneyin';
 
   @override
-  String get signInWithGoogle => 'Google ile oturum açın';
+  String get signInWithGoogle => 'Google ile giriş yap';
 
   @override
   String get onboardingOwnKeys => 'Kendi API anahtarlarım var';
@@ -1136,7 +1136,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get topUpTryAgain => 'Tekrar deneyin';
 
   @override
-  String get topUpRateLimited => 'Çok fazla deneme yapıldı.';
+  String get topUpRateLimited => 'Çok fazla deneme yapıldı. Bir dakika bekleyip tekrar deneyin.';
 
   @override
   String get topUpNetwork => 'Siteye ulaşılamadı. İnternet bağlantınızı kontrol edin.';
@@ -1154,7 +1154,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get bannerIdleTimeout => 'Oturum, 10 dakika konuşma olmadığı için sona erdi.';
 
   @override
-  String get bannerSessionReplaced => 'Oturum başka bir cihazda devam ettirildi.';
+  String get bannerSessionReplaced => 'Oturuma başka bir cihazda devam edildi.';
 
   @override
   String get bannerSessionLimit => 'Hizmet meşgul. Bir dakika sonra tekrar deneyin.';
@@ -1180,7 +1180,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get reportIncludeLogNote =>
-      'Uygulama açıldığından beri ayarlar, cihazlar, hatalar ve süreler. Söylenenler, anahtarlar ve belirteçler asla eklenmez.';
+      'Uygulama açıldığından beri ayarlar, cihazlar, hatalar ve süreler. Söylenenler, anahtarlar ve jetonlar asla eklenmez.';
 
   @override
   String get reportShowLog => 'Gönderilecekleri göster';
