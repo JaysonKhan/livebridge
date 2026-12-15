@@ -99,10 +99,12 @@ const std::map<std::string, Command> kCommands = {
 
 LiveBridgeChannels::LiveBridgeChannels(flutter::BinaryMessenger* messenger, HWND window)
     : window_(window), analytics_(AppDataFolder() / L"analytics.jsonl") {
-  // `analyticsEnabled` is a saved preference; without one the log is on.
+  // `analyticsEnabled` is a saved preference; without one the log is on. Automated test runs (ephemeral settings)
+  // must not write into the user's analytics either.
+  const bool ephemeral = settings_store::Ephemeral();
   const Json saved = settings_store::Load();
   const Json* analytics_enabled = saved.find("analyticsEnabled");
-  analytics_.set_enabled(analytics_enabled == nullptr || analytics_enabled->as_bool(true));
+  analytics_.set_enabled(!ephemeral && (analytics_enabled == nullptr || analytics_enabled->as_bool(true)));
 
   // Statistics (numbers only): on unless the user switched sharing off; a saved `false` stays off. Uploads what is
   // pending at start.
@@ -113,7 +115,9 @@ LiveBridgeChannels::LiveBridgeChannels(flutter::BinaryMessenger* messenger, HWND
   // With no saved choice sharing is on, unless the analytics log was switched off; it then starts from now, so the
   // log's earlier records are not sent.
   const Json* sharing = saved.find("telemetryEnabled");
-  if (sharing != nullptr) {
+  if (ephemeral) {
+    telemetry_->SetEnabled(false);
+  } else if (sharing != nullptr) {
     telemetry_->SetEnabled(sharing->as_bool(false));
   } else if (analytics_enabled == nullptr || analytics_enabled->as_bool(true)) {
     telemetry_->EnableFromNow();
@@ -225,13 +229,13 @@ void LiveBridgeChannels::HandleMethodCall(const flutter::MethodCall<EncodableVal
   } else if (method == "saveSettings") {
     const Json* analytics_enabled = arguments.find("analyticsEnabled");
     if (analytics_enabled != nullptr && analytics_enabled->is_bool()) {
-      analytics_.set_enabled(analytics_enabled->as_bool());
+      analytics_.set_enabled(analytics_enabled->as_bool() && !settings_store::Ephemeral());
     }
     const Json* language = arguments.find("uiLanguage");
     if (language != nullptr && language->is_string()) telemetry_->SetUiLanguage(language->as_string());
     const Json* sharing = arguments.find("telemetryEnabled");
     if (sharing != nullptr && sharing->is_bool()) {
-      telemetry_->SetEnabled(sharing->as_bool());
+      telemetry_->SetEnabled(sharing->as_bool() && !settings_store::Ephemeral());
       telemetry_->UploadPending();
     }
     const std::vector<std::string> failed =

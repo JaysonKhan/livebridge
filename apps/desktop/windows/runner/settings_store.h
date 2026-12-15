@@ -11,6 +11,11 @@
 // Credential Manager, one credential each.
 namespace settings_store {
 
+// True when the environment variable LIVEBRIDGE_EPHEMERAL_SETTINGS is set: nothing is read or kept between launches,
+// so automated test runs never touch the user's settings file or Credential Manager. The twin of `Settings.ephemeral`
+// in MainFlutterWindow.swift.
+bool Ephemeral();
+
 // Everything saved, as one object (the secrets that are stored included). Empty when nothing was saved.
 livebridge::Json Load();
 
