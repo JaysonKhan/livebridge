@@ -78,7 +78,18 @@ bool WriteSecret(const wchar_t* target, const std::string& secret) {
 
 }  // namespace
 
+bool Ephemeral() {
+  static const bool ephemeral = [] {
+    // Set, even to an empty value: GetEnvironmentVariableW answers 0 with ERROR_ENVVAR_NOT_FOUND only when it is not.
+    SetLastError(ERROR_SUCCESS);
+    return GetEnvironmentVariableW(L"LIVEBRIDGE_EPHEMERAL_SETTINGS", nullptr, 0) != 0 ||
+           GetLastError() != ERROR_ENVVAR_NOT_FOUND;
+  }();
+  return ephemeral;
+}
+
 livebridge::Json Load() {
+  if (Ephemeral()) return livebridge::Json::Object{};
   livebridge::Json saved = LoadPreferences();
   for (const Secret& secret : kSecrets) {
     const std::string value = ReadSecret(secret.target);
@@ -88,6 +99,7 @@ livebridge::Json Load() {
 }
 
 std::vector<std::string> Save(const livebridge::Json& changes) {
+  if (Ephemeral()) return {};
   livebridge::Json saved = LoadPreferences();
   std::vector<std::string> failed;
   for (const auto& [key, value] : changes.as_object()) {
