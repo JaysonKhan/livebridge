@@ -1,6 +1,6 @@
 # LiveBridge AI — implementation status
 
-**Updated:** 2026-11-30 (release 1.2.2: review fixes for sign-in refresh, billing and session slots; 1.2.1: problem reports, hold / automatic switch) · **Spec:** `livebridge_ai_claude_implementation.md` v1.0
+**Updated:** 2026-12-15 (development moved to a Windows PC, see Environment; release 1.2.2: review fixes for sign-in refresh, billing and session slots; 1.2.1: problem reports, hold / automatic switch) · **Spec:** `livebridge_ai_claude_implementation.md` v1.0
 
 ## Where it stands
 
@@ -74,6 +74,15 @@ the balance fell (19 021 → 18 652 units); Top up opened the checkout page; sig
 | App: a refresh lost to the network is asked once more after 2 s; a forced refresh never returns the refused token | tests only |
 
 ## Environment (M0)
+
+The table below is the M0 snapshot, taken on the Mac. From 2026-12-01 the work is done on a Windows 11 PC; there:
+
+| Check | On the Windows PC (2026-12-15) |
+|---|---|
+| `npm run typecheck`, `npm test` (Node 26) | clean; 227 passed |
+| `flutter analyze`, `flutter test` (Flutter 3.47.0) | no issues; 549 passed |
+| C++ core tests, the Windows build | in CI only: no C++ compiler, CMake or Windows SDK is installed on this PC |
+| `swift test`, `lbaudio`, the macOS build and DMG | not possible without a Mac, and no macOS CI job yet (issue #23). The next macOS release needs a Mac and the release signing identity (`docs/deployment.md`) |
 
 | Item | Finding |
 |---|---|

@@ -1,5 +1,6 @@
 # Builds the Windows app and runs the portable core's tests and the app's analysis and tests on a Windows machine.
-# Windows support is in progress: captions are implemented and compile here, but nothing is run with audio hardware.
+# Windows is a supported platform (since 1.1.0) and the installer built here is the one released. The runner has no
+# audio hardware, so nothing here plays or captures sound: that is checked by hand on a real PC.
 name: Windows
 
 on:
