@@ -22,6 +22,31 @@
   "errPlaybackOverflow": "Too much audio is waiting to play; some was skipped.",
   "errSourceGone": "The meeting app stopped playing audio or was closed.",
   "errDeviceRemoved": "An audio device was disconnected.",
+  "errDeviceOpen": "An audio device could not be opened. Check that it is connected and that no other app holds it.",
+  "errDeviceVirtualMic": "The virtual microphone \"{name}\" could not be opened. Check that no other app plays into it: in the meeting app, the speaker should be your headphones.",
+  "@errDeviceVirtualMic": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "errDeviceHeadphones": "The headphones \"{name}\" could not be opened. Check that they are connected and that no other app holds them.",
+  "@errDeviceHeadphones": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "errDeviceMicrophone": "The microphone \"{name}\" could not be opened. Check that it is connected and that no other app holds it.",
+  "@errDeviceMicrophone": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "errGatewayUnreachable": "Cannot reach the gateway. Check the gateway URL and your internet connection.",
   "errServiceUnreachable": "Cannot reach the service. Check your internet connection.",
   "errUnauthorized": "The gateway rejected the access token. Check it: press Change beside the connection.",

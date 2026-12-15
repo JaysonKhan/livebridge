@@ -121,6 +121,7 @@ void main() {
       ),
     );
     await push(const ErrorEvent(code: 'gateway_error', message: 'upstream said no', direction: 'out'));
+    await push(const ErrorEvent(code: 'device', message: 'cannot open', fatal: true, device: 'virtual_mic'));
     fake.devices = [
       ...FakeLiveBridge.defaultDevices(),
       const AudioDevice(
@@ -144,6 +145,7 @@ void main() {
       ),
     );
     expect(log, contains('error     gateway_error out: upstream said no'));
+    expect(log, contains('error     device fatal virtual_mic: cannot open'));
     expect(log, contains('devices   changed'));
     expect(log, contains('device    "USB Headset" in=1 out=2 44100 Hz usb'));
   });

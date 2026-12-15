@@ -244,7 +244,8 @@ class Engine {
   using Members = std::initializer_list<Json::Object::value_type>;
 
   void start_session(EngineConfig config);
-  bool open_audio(const EngineConfig& config, HostError& error);
+  /// `device` is set to the device being opened when that fails: `virtual_mic`, `headphones` or `microphone`.
+  bool open_audio(const EngineConfig& config, HostError& error, const char*& device);
   void connect();
   void close_transport();
   void connection_lost(const std::string& reason);
@@ -267,7 +268,8 @@ class Engine {
   void emit(const Json& event);
   void emit_state();
   void emit_state(std::uint64_t now);
-  void emit_error(const std::string& code, const std::string& message, bool fatal, const char* direction = nullptr);
+  void emit_error(const std::string& code, const std::string& message, bool fatal, const char* direction = nullptr,
+                  const char* device = nullptr);
 
   EngineHost& host_;
   EventCallback on_event_;

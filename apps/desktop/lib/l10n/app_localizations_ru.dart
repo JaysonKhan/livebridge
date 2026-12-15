@@ -76,6 +76,25 @@ class AppLocalizationsRu extends AppLocalizations {
   String get errDeviceRemoved => 'Аудиоустройство отключено.';
 
   @override
+  String get errDeviceOpen =>
+      'Не удалось открыть аудиоустройство. Проверьте, что оно подключено и не занято другой программой.';
+
+  @override
+  String errDeviceVirtualMic(String name) {
+    return 'Не удалось открыть виртуальный микрофон «$name». Проверьте, что в него не выводит звук другая программа: в приложении встречи динамиком должны быть выбраны ваши наушники.';
+  }
+
+  @override
+  String errDeviceHeadphones(String name) {
+    return 'Не удалось открыть наушники «$name». Проверьте, что они подключены и не заняты другой программой.';
+  }
+
+  @override
+  String errDeviceMicrophone(String name) {
+    return 'Не удалось открыть микрофон «$name». Проверьте, что он подключён и не занят другой программой.';
+  }
+
+  @override
   String get errGatewayUnreachable => 'Не удаётся связаться со шлюзом. Проверьте адрес шлюза и интернет.';
 
   @override

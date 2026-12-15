@@ -226,6 +226,30 @@ abstract class AppLocalizations {
   /// **'An audio device was disconnected.'**
   String get errDeviceRemoved;
 
+  /// No description provided for @errDeviceOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'An audio device could not be opened. Check that it is connected and that no other app holds it.'**
+  String get errDeviceOpen;
+
+  /// No description provided for @errDeviceVirtualMic.
+  ///
+  /// In en, this message translates to:
+  /// **'The virtual microphone \"{name}\" could not be opened. Check that no other app plays into it: in the meeting app, the speaker should be your headphones.'**
+  String errDeviceVirtualMic(String name);
+
+  /// No description provided for @errDeviceHeadphones.
+  ///
+  /// In en, this message translates to:
+  /// **'The headphones \"{name}\" could not be opened. Check that they are connected and that no other app holds them.'**
+  String errDeviceHeadphones(String name);
+
+  /// No description provided for @errDeviceMicrophone.
+  ///
+  /// In en, this message translates to:
+  /// **'The microphone \"{name}\" could not be opened. Check that it is connected and that no other app holds it.'**
+  String errDeviceMicrophone(String name);
+
   /// No description provided for @errGatewayUnreachable.
   ///
   /// In en, this message translates to:

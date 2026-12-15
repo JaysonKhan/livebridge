@@ -281,7 +281,12 @@ class _Recorder {
 }
 
 String _errorText(ErrorEvent e) {
-  final head = [e.code, if (e.fatal) 'fatal', if (e.direction != null) e.direction].join(' ');
+  final head = [
+    e.code,
+    if (e.fatal) 'fatal',
+    if (e.direction != null) e.direction,
+    if (e.device != null) e.device,
+  ].join(' ');
   return e.message.trim().isEmpty ? head : '$head: ${e.message}';
 }
 

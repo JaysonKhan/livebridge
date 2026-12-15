@@ -419,6 +419,7 @@ sealed class BridgeEvent {
           message: m['message'] as String? ?? '',
           direction: m['direction'] as String?,
           fatal: m['fatal'] as bool? ?? false,
+          device: m['device'] as String?,
         );
       case 'devicesChanged':
         return const DevicesChangedEvent();
@@ -519,12 +520,16 @@ final class MetricsEvent extends BridgeEvent {
 }
 
 final class ErrorEvent extends BridgeEvent {
-  const ErrorEvent({required this.code, required this.message, this.direction, this.fatal = false});
+  const ErrorEvent({required this.code, required this.message, this.direction, this.fatal = false, this.device});
 
   final String code;
   final String message;
   final String? direction;
   final bool fatal;
+
+  /// With code `device`: which of the session's devices could not be opened — `virtual_mic`, `headphones` or
+  /// `microphone`. Null when the host does not say (the macOS host, a test tone).
+  final String? device;
 }
 
 final class DevicesChangedEvent extends BridgeEvent {
