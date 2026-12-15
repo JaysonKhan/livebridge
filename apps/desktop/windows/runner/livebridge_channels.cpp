@@ -17,6 +17,7 @@
 #include "audio_devices.h"
 #include "audio_processes.h"
 #include "file_dialogs.h"
+#include "language_names.h"
 #include "livebridge/engine.h"
 #include "livebridge/telemetry_uploader.h"
 #include "settings_store.h"
@@ -335,8 +336,19 @@ void LiveBridgeChannels::HandleMethodCall(const flutter::MethodCall<EncodableVal
     analytics_.clear();
     result->Success();
   } else if (method == "languageNames") {
-    // No names from the system yet: the app falls back to its own and to the English ones.
-    result->Success(EncodableValue(EncodableMap{}));
+    // Language names in the interface language, from the system's own locale data (Windows' ICU).
+    const Json* codes = arguments.find("codes");
+    const Json* locale = arguments.find("locale");
+    if (codes == nullptr || !codes->is_array()) {
+      result->Error("bad_arguments", "missing or invalid arguments");
+    } else {
+      std::vector<std::string> wanted;
+      for (const Json& code : codes->as_array()) {
+        if (code.is_string()) wanted.push_back(code.as_string());
+      }
+      const std::string language = locale != nullptr && locale->is_string() ? locale->as_string() : "en";
+      result->Success(FromJson(language_names::ForBridge(wanted, language)));
+    }
   } else if (method == "telemetryStatus") {
     result->Success(FromJson(telemetry_->Status()));
   } else if (method == "sendFeedback") {
