@@ -179,7 +179,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Bidirectional speech needs a virtual microphone (VB-CABLE), which is not installed.';
 
   @override
-  String get blockIncomingNeedsSource => 'Incoming audio needs a meeting app: choose it in Meeting app.';
+  String get blockIncomingNeedsSource => 'Incoming audio needs a meeting app.';
 
   @override
   String get blockSameLanguages => 'Choose two different languages.';
@@ -286,16 +286,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get deviceHeadphones => 'Headphones';
 
   @override
-  String virtualMicFound(String name) {
-    return 'Virtual microphone: $name found';
-  }
-
-  @override
-  String virtualMicFoundWindows(String name) {
-    return 'Virtual microphone: $name found. In the meeting app, choose CABLE Output as the microphone.';
-  }
-
-  @override
   String get blackHoleMissingNotice => 'BlackHole 2ch not installed — outgoing speech unavailable; captions still work';
 
   @override
@@ -312,9 +302,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get sectionMeetingSource => 'Meeting source';
-
-  @override
   String get noAudioApps => 'No apps are using audio right now. Open your meeting app, then press Refresh.';
 
   @override
@@ -324,9 +311,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get processPlaying => 'playing';
-
-  @override
-  String get sectionGateway => 'Outgoing turns and connection';
 
   @override
   String get outgoingTurnMode => 'Outgoing turn mode';

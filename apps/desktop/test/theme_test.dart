@@ -7,6 +7,7 @@ import 'package:livebridge/ui/adaptive/control_border.dart';
 import 'package:livebridge/ui/adaptive/fluent_switch.dart';
 import 'package:livebridge/ui/adaptive/platform_header.dart';
 import 'package:livebridge/ui/setup_panel.dart';
+import 'package:livebridge/ui/setup_step.dart';
 import 'package:livebridge/ui/theme/app_theme.dart';
 import 'package:livebridge/ui/theme/brand.dart';
 import 'package:livebridge/ui/theme/macos_theme.dart';
@@ -47,11 +48,11 @@ void main() {
           expect(t.page, windows ? Color(light ? 0xFFF3F3F3 : 0xFF202020) : Color(light ? 0xFFF5F5F5 : 0xFF1E1E1E));
         });
 
-        testWidgets('setup sections are cards on the page: card fill, card stroke, platform radius, no shadow', (
+        testWidgets('setup steps are cards on the page: card fill, card stroke, platform radius, no shadow', (
           tester,
         ) async {
           await _pump(tester, platform, brightness);
-          final card = find.descendant(of: find.byType(SectionCard).first, matching: find.byType(Card));
+          final card = find.descendant(of: find.byType(SetupStep).first, matching: find.byType(Card)).first;
           final surface = _surface(tester, card);
           final shape = surface.shape! as RoundedRectangleBorder;
           expect(
@@ -64,9 +65,8 @@ void main() {
           );
           expect(_radius(shape), windows ? 8 : 10);
           expect(surface.elevation, 0);
-          // Windows keeps the section title inside the card; macOS puts the group title above the box.
-          final title = find.text(en.sectionLanguageMode);
-          expect(find.descendant(of: card, matching: title), windows ? findsOneWidget : findsNothing);
+          // The step's title is in its header, inside the card, on both platforms.
+          expect(find.descendant(of: card, matching: find.text(en.sectionLanguageMode)), findsOneWidget);
         });
 
         testWidgets('the Start button is the brand accent button', (tester) async {

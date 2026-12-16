@@ -287,16 +287,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get deviceHeadphones => 'Наушники';
 
   @override
-  String virtualMicFound(String name) {
-    return 'Виртуальный микрофон: $name найден';
-  }
-
-  @override
-  String virtualMicFoundWindows(String name) {
-    return 'Виртуальный микрофон: $name найден. В приложении встречи выберите микрофоном CABLE Output.';
-  }
-
-  @override
   String get blackHoleMissingNotice => 'BlackHole 2ch не установлен — исходящая озвучка недоступна, субтитры работают';
 
   @override
@@ -313,9 +303,6 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get sectionMeetingSource => 'Источник встречи';
-
-  @override
   String get noAudioApps =>
       'Сейчас ни одно приложение не использует звук. Откройте приложение встречи и нажмите «Обновить».';
 
@@ -326,9 +313,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get processPlaying => 'играет';
-
-  @override
-  String get sectionGateway => 'Исходящие фразы и подключение';
 
   @override
   String get outgoingTurnMode => 'Как отправлять вашу речь';

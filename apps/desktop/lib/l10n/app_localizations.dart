@@ -403,7 +403,7 @@ abstract class AppLocalizations {
   /// No description provided for @blockIncomingNeedsSource.
   ///
   /// In en, this message translates to:
-  /// **'Incoming audio needs a meeting app: choose it in Meeting app.'**
+  /// **'Incoming audio needs a meeting app.'**
   String get blockIncomingNeedsSource;
 
   /// No description provided for @blockSameLanguages.
@@ -586,18 +586,6 @@ abstract class AppLocalizations {
   /// **'Headphones'**
   String get deviceHeadphones;
 
-  /// No description provided for @virtualMicFound.
-  ///
-  /// In en, this message translates to:
-  /// **'Virtual microphone: {name} found'**
-  String virtualMicFound(String name);
-
-  /// No description provided for @virtualMicFoundWindows.
-  ///
-  /// In en, this message translates to:
-  /// **'Virtual microphone: {name} found. In the meeting app, choose CABLE Output as the microphone.'**
-  String virtualMicFoundWindows(String name);
-
   /// No description provided for @blackHoleMissingNotice.
   ///
   /// In en, this message translates to:
@@ -622,12 +610,6 @@ abstract class AppLocalizations {
   /// **'Download it free from: {url}'**
   String vbCableDownloadFrom(String url);
 
-  /// No description provided for @sectionMeetingSource.
-  ///
-  /// In en, this message translates to:
-  /// **'Meeting source'**
-  String get sectionMeetingSource;
-
   /// No description provided for @noAudioApps.
   ///
   /// In en, this message translates to:
@@ -645,12 +627,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'playing'**
   String get processPlaying;
-
-  /// No description provided for @sectionGateway.
-  ///
-  /// In en, this message translates to:
-  /// **'Outgoing turns and connection'**
-  String get sectionGateway;
 
   /// No description provided for @outgoingTurnMode.
   ///

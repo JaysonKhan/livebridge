@@ -44,13 +44,14 @@ void main() {
     testWidgets('"CABLE Input" is the virtual mic; bidirectional is allowed and starts with it', (tester) async {
       final c = await pumpApp(tester, bridge: _windowsBridge(), platform: HostPlatform.windows);
       expect(c.read(setupProvider).virtualMic?.uid, 'cable-in');
-      expect(find.text(en.virtualMicFoundWindows(_cableInput.name)), findsOneWidget);
       expect(find.text(en.vbCableMissingNotice), findsNothing);
 
       await fillToken();
       await tester.tap(find.text('Bidirectional speech'));
       await tester.pump();
       expect(startEnabled(), isTrue);
+      // The meeting app records the cable's other end.
+      expect(find.text(en.meetingAppMic(_cableOutput.name)), findsOneWidget);
 
       await tester.tap(startButton);
       await tester.pumpAndSettle();
@@ -90,7 +91,8 @@ void main() {
       expect(find.text(en.blockBidirectionalNeedsVirtualWindows), findsOneWidget);
 
       await push(const ErrorEvent(code: 'no_virtual_mic', message: 'raw'));
-      expect(find.text('no_virtual_mic: ${en.errNoVirtualMicWindows}'), findsOneWidget);
+      expect(find.text(en.errNoVirtualMicWindows), findsOneWidget);
+      expect(find.text(en.errorCode('no_virtual_mic')), findsOneWidget);
 
       await _scrollTo(tester, en.routingTitle);
       await tester.tap(find.text(en.routingTitle));

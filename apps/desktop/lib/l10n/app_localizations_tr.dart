@@ -288,16 +288,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get deviceHeadphones => 'Kulaklık';
 
   @override
-  String virtualMicFound(String name) {
-    return 'Sanal mikrofon: $name bulundu';
-  }
-
-  @override
-  String virtualMicFoundWindows(String name) {
-    return 'Sanal mikrofon: $name bulundu. Toplantı uygulamasında mikrofon olarak CABLE Output\'u seçin.';
-  }
-
-  @override
   String get blackHoleMissingNotice =>
       'BlackHole 2ch kurulu değil — giden ses kullanılamıyor, altyazılar çalışmaya devam ediyor';
 
@@ -316,9 +306,6 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get sectionMeetingSource => 'Toplantı kaynağı';
-
-  @override
   String get noAudioApps => 'Şu anda sesi kullanan uygulama yok. Toplantı uygulamasını açın ve Yenile düğmesine basın.';
 
   @override
@@ -328,9 +315,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get processPlaying => 'çalıyor';
-
-  @override
-  String get sectionGateway => 'Giden konuşmalar ve bağlantı';
 
   @override
   String get outgoingTurnMode => 'Konuşmanın gönderilme şekli';

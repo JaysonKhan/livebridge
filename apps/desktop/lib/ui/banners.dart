@@ -25,6 +25,7 @@ class StatusBanner extends StatelessWidget {
     this.dismissLabel,
     this.bold = true,
     this.action,
+    this.detail,
   }) : assert(onDismiss == null || dismissLabel != null, 'a dismissible banner needs a dismissLabel');
 
   final IconData icon;
@@ -36,6 +37,9 @@ class StatusBanner extends StatelessWidget {
 
   /// A button after the text (Top up, Start).
   final Widget? action;
+
+  /// A small line under the text for whoever reports the problem (the error code).
+  final String? detail;
 
   @override
   Widget build(BuildContext context) {
@@ -61,10 +65,18 @@ class StatusBanner extends StatelessWidget {
                 Icon(icon, color: colors.foreground, size: 20),
                 const SizedBox(width: 12),
                 Expanded(
-                  child: Text(
-                    text,
-                    style: Theme.of(context).textTheme.bodyMedium!
-                        .copyWith(color: t.textPrimary, fontWeight: bold ? FontWeight.w600 : null),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        text,
+                        style: Theme.of(context).textTheme.bodyMedium!
+                            .copyWith(color: t.textPrimary, fontWeight: bold ? FontWeight.w600 : null),
+                      ),
+                      if (detail case final detail?)
+                        Text(detail, style: Theme.of(context).textTheme.bodySmall!.copyWith(color: t.textSecondary)),
+                    ],
                   ),
                 ),
                 if (action != null) ...[const SizedBox(width: 12), action!],

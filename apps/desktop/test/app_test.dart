@@ -15,7 +15,7 @@ void main() {
     testWidgets('safe defaults enable Start once a token is entered', (tester) async {
       await pumpApp(tester);
       expect(startEnabled(), isFalse);
-      expect(find.textContaining('Enter the access token'), findsOneWidget);
+      expect(inFooter(find.textContaining('Enter the access token')), findsOneWidget);
       await fillToken();
       expect(startEnabled(), isTrue);
     });
@@ -26,7 +26,7 @@ void main() {
       c.read(setupProvider.notifier).setMic('bh2');
       await tester.pump();
       expect(startEnabled(), isFalse);
-      expect(find.textContaining('same device as the virtual microphone'), findsOneWidget);
+      expect(inFooter(find.textContaining('same device as the virtual microphone')), findsOneWidget);
     });
 
     testWidgets('virtual headphones are refused', (tester) async {
@@ -35,7 +35,7 @@ void main() {
       c.read(setupProvider.notifier).setHeadphones('bh2');
       await tester.pump();
       expect(startEnabled(), isFalse);
-      expect(find.textContaining('headphones are a virtual device'), findsOneWidget);
+      expect(inFooter(find.textContaining('headphones are a virtual device')), findsOneWidget);
     });
 
     testWidgets('bidirectional mode without BlackHole is refused', (tester) async {
@@ -44,7 +44,7 @@ void main() {
       await tester.tap(find.text('Bidirectional speech'));
       await tester.pump();
       expect(startEnabled(), isFalse);
-      expect(find.textContaining('Bidirectional speech needs a virtual microphone'), findsOneWidget);
+      expect(inFooter(find.textContaining('Bidirectional speech needs a virtual microphone')), findsOneWidget);
       c.read(setupProvider.notifier).setMode(SessionMode.captions);
       await tester.pump();
       expect(startEnabled(), isTrue);
@@ -64,7 +64,7 @@ void main() {
       await tester.tap(find.text('Incoming audio'));
       await tester.pump();
       expect(startEnabled(), isFalse);
-      expect(find.textContaining('at least one meeting source'), findsOneWidget);
+      expect(inFooter(find.textContaining(en.blockIncomingNeedsSource)), findsOneWidget);
       await tester.tap(find.text('zoom.us'));
       await tester.pump();
       expect(startEnabled(), isTrue);
@@ -76,10 +76,14 @@ void main() {
       expect(find.textContaining(blackHoleInstallHint), findsWidgets);
     });
 
-    testWidgets('no notice when BlackHole is present', (tester) async {
-      await pumpApp(tester);
+    testWidgets('no notice when BlackHole is present; two-way names it for the meeting app', (tester) async {
+      final c = await pumpApp(tester);
       expect(find.text(en.blackHoleMissingNotice), findsNothing);
-      expect(find.textContaining('Virtual microphone: BlackHole 2ch'), findsOneWidget);
+      expect(find.text(en.meetingAppMic('MacBook Microphone')), findsOneWidget);
+      c.read(setupProvider.notifier).setMode(SessionMode.bidirectional);
+      await tester.pump();
+      expect(find.text(en.meetingAppMic('BlackHole 2ch')), findsOneWidget);
+      expect(find.text(en.meetingAppSpeaker('AirPods')), findsOneWidget);
     });
   });
 
@@ -478,11 +482,12 @@ void main() {
   });
 
   group('errors and devices', () {
-    testWidgets('error strip shows code and message and can be dismissed', (tester) async {
+    testWidgets('error strip shows the message with the code under it and can be dismissed', (tester) async {
       await pumpApp(tester);
       await push(readyState);
       await push(const ErrorEvent(code: 'tts_slow', message: 'Voice is slow'));
-      expect(find.text('tts_slow: Voice is slow'), findsOneWidget);
+      expect(find.text('Voice is slow'), findsOneWidget);
+      expect(find.text(en.errorCode('tts_slow')), findsOneWidget);
       expect(find.text('State: Ready'), findsOneWidget);
       await tester.tap(find.byTooltip('Dismiss error'));
       await tester.pump();
@@ -497,7 +502,8 @@ void main() {
       expect(find.text('OUT: not ready'), findsOneWidget);
       expect(find.text('Capturing'), findsNothing);
       expect(find.text(en.mockBanner), findsNothing);
-      expect(find.textContaining('gateway_lost: Connection closed'), findsOneWidget);
+      expect(find.text('Connection closed ${en.errorSessionEnded}'), findsOneWidget);
+      expect(find.text(en.errorCode('gateway_lost')), findsOneWidget);
     });
 
     testWidgets('devicesChanged clears a vanished selection and says so', (tester) async {
@@ -511,7 +517,7 @@ void main() {
       expect(c.read(setupProvider).headphonesUid, 'hp1');
       expect(find.textContaining('MacBook Microphone'), findsOneWidget);
       expect(find.textContaining('no longer available'), findsOneWidget);
-      expect(find.textContaining('Choose a microphone.'), findsOneWidget);
+      expect(inFooter(find.textContaining('Choose a microphone.')), findsOneWidget);
     });
   });
 

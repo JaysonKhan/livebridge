@@ -9,7 +9,9 @@ import 'package:livebridge/state/host_platform.dart';
 import 'package:livebridge/state/providers.dart';
 import 'package:livebridge/state/sample_player.dart';
 import 'package:livebridge/state/setup_state.dart';
+import 'package:livebridge/state/setup_steps.dart';
 import 'package:livebridge/ui/app.dart';
+import 'package:livebridge/ui/setup_panel.dart';
 
 import 'fake_account_client.dart';
 import 'fake_bug_report_client.dart';
@@ -30,7 +32,8 @@ late WidgetTester tt;
 /// the saved setting and the system language decide. [platform] forces the macOS or Windows wording (by default the
 /// provider's own choice, which is macOS under `flutter test`). The app starts in the own-gateway mode, as an install
 /// with a saved connection does; [onboarding] starts it as a first launch instead. [site] and [opener] replace the
-/// fake site and browser; [overrides] adds provider overrides (the waits).
+/// fake site and browser; [overrides] adds provider overrides (the waits). [openSteps] opens every step of the setup
+/// checklist and More settings, as most tests look into them; pass false to see which steps open by themselves.
 Future<ProviderContainer> pumpApp(
   WidgetTester tester, {
   FakeLiveBridge? bridge,
@@ -42,6 +45,7 @@ Future<ProviderContainer> pumpApp(
   FakeAccountClient? site,
   Future<bool> Function(Uri)? opener,
   List<Override> overrides = const [],
+  bool openSteps = true,
 }) async {
   tt = tester;
   fake = bridge ?? FakeLiveBridge();
@@ -75,7 +79,23 @@ Future<ProviderContainer> pumpApp(
     ),
   );
   await tester.pumpAndSettle();
-  return ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
+  final container = ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
+  final more = find.byKey(const ValueKey('more-settings'));
+  if (openSteps && more.evaluate().isNotEmpty) {
+    container.read(setupStepsProvider.notifier).openAll();
+    await tester.pumpAndSettle();
+    final header = find.descendant(of: more, matching: find.byType(Text)).first;
+    await tester.ensureVisible(header);
+    await tester.tap(header);
+    await tester.pumpAndSettle();
+    // Back to the top, where a test expects the column to start.
+    tester
+        .state<ScrollableState>(find.descendant(of: find.byType(SetupPanel), matching: find.byType(Scrollable)).first)
+        .position
+        .jumpTo(0);
+    await tester.pump();
+  }
+  return container;
 }
 
 Future<void> push(BridgeEvent e) async {
@@ -86,6 +106,9 @@ Future<void> push(BridgeEvent e) async {
 const readyState = StateEvent(state: EngineState.ready, outReady: true, inReady: true);
 
 Finder get startButton => find.byKey(const Key('start-button'));
+
+/// [finder] within the Start footer (a blocker is also the summary of its step).
+Finder inFooter(Finder finder) => find.descendant(of: find.byKey(const Key('start-footer')), matching: finder);
 bool startEnabled() => tt.widget<FilledButton>(startButton).onPressed != null;
 
 Future<void> fillToken() async {

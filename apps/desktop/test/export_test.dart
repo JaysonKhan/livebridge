@@ -90,7 +90,8 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text(en.exportConsentConfirm));
     await tester.pumpAndSettle();
-    expect(find.text('write_failed: Disk full'), findsOneWidget);
+    expect(find.text('Disk full'), findsOneWidget);
+    expect(find.text(en.errorCode('write_failed')), findsOneWidget);
     expect(find.byType(SnackBar), findsNothing);
   });
 

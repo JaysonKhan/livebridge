@@ -93,7 +93,7 @@
   },
   "blockBidirectionalNeedsVirtual": "Bidirectional speech needs a virtual microphone (BlackHole 2ch), which is not installed.",
   "blockBidirectionalNeedsVirtualWindows": "Bidirectional speech needs a virtual microphone (VB-CABLE), which is not installed.",
-  "blockIncomingNeedsSource": "Incoming audio needs a meeting app: choose it in Meeting app.",
+  "blockIncomingNeedsSource": "Incoming audio needs a meeting app.",
   "blockSameLanguages": "Choose two different languages.",
   "blockKeytermsTooMany": "Too many names and terms: at most {count}, each up to {length} characters, {total} characters in all.",
   "@blockKeytermsTooMany": {
@@ -168,22 +168,6 @@
   "sectionDevices": "Devices",
   "deviceMicrophone": "Microphone",
   "deviceHeadphones": "Headphones",
-  "virtualMicFound": "Virtual microphone: {name} found",
-  "@virtualMicFound": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "virtualMicFoundWindows": "Virtual microphone: {name} found. In the meeting app, choose CABLE Output as the microphone.",
-  "@virtualMicFoundWindows": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
   "blackHoleMissingNotice": "BlackHole 2ch not installed — outgoing speech unavailable; captions still work",
   "blackHoleInstallWith": "Install it with: {command}",
   "@blackHoleInstallWith": {
@@ -202,7 +186,6 @@
       }
     }
   },
-  "sectionMeetingSource": "Meeting source",
   "noAudioApps": "No apps are using audio right now. Open your meeting app, then press Refresh.",
   "processPid": "pid {pid}",
   "@processPid": {
@@ -213,7 +196,6 @@
     }
   },
   "processPlaying": "playing",
-  "sectionGateway": "Outgoing turns and connection",
   "outgoingTurnMode": "Outgoing turn mode",
   "turnPttTitle": "Push-to-talk",
   "turnPttDesc": "Hold the button or the Space key while you speak.",

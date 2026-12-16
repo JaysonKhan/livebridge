@@ -11,14 +11,18 @@ import '../state/host_platform.dart';
 import '../state/route_check.dart';
 import '../state/session_state.dart';
 import '../state/setup_state.dart';
+import '../state/setup_steps.dart';
 import 'account_chip.dart';
+import 'adaptive/control_border.dart';
 import 'adaptive/platform_header.dart';
+import 'adaptive/pressable.dart';
 import 'banners.dart';
 import 'bug_report_dialog.dart';
 import 'consent_dialog.dart';
 import 'language_picker.dart';
 import 'session_panel.dart';
 import 'setup_panel.dart';
+import 'setup_step.dart';
 import 'theme/tokens.dart';
 import 'top_up_sheet.dart';
 
@@ -174,8 +178,8 @@ Future<void> _startWithConsent(BuildContext context, WidgetRef ref) async {
 }
 
 /// The strip under the header for the last session error. The codes people can act on get their own sentence (and a
-/// button); the rest show the code with its localized sentence, or the engine's message for a code the app does not
-/// know.
+/// button); the rest show their localized sentence, or the engine's message for a code the app does not know, with
+/// the code in a small line under it.
 class _ErrorStrip extends ConsumerWidget {
   const _ErrorStrip(this.error);
 
@@ -190,15 +194,17 @@ class _ErrorStrip extends ConsumerWidget {
     // session).
     final hosted = account || connection == ConnectionMode.keys;
     final dismiss = ref.read(sessionProvider.notifier).dismissError;
-    StatusBanner banner(IconData icon, String text, StatusSeverity severity, [Widget? action]) => StatusBanner(
-      icon: icon,
-      text: text,
-      severity: severity,
-      bold: false,
-      action: action,
-      dismissLabel: l.dismissError,
-      onDismiss: dismiss,
-    );
+    StatusBanner banner(IconData icon, String text, StatusSeverity severity, [Widget? action, String? detail]) =>
+        StatusBanner(
+          icon: icon,
+          text: text,
+          severity: severity,
+          bold: false,
+          action: action,
+          detail: detail,
+          dismissLabel: l.dismissError,
+          onDismiss: dismiss,
+        );
     switch (error.code) {
       case 'balance_empty' || 'balance_exhausted':
         return banner(
@@ -257,12 +263,83 @@ class _ErrorStrip extends ConsumerWidget {
       device: error.device,
       deviceName: deviceName,
     );
+    // The sentence for the person; the code under it, small, for a problem report.
     return banner(
       Icons.error_outline,
-      '${error.code}: ${sentence ?? error.message}'
-      '${error.fatal ? ' ${l.errorSessionEnded}' : ''}',
+      '${sentence ?? error.message}${error.fatal ? ' ${l.errorSessionEnded}' : ''}',
       StatusSeverity.critical,
+      null,
+      l.errorCode(error.code),
     );
+  }
+}
+
+/// Why Start is off, and where: the step's name before the reason. Pressing it opens that step and scrolls to it.
+class _BlockerLine extends ConsumerWidget {
+  const _BlockerLine({super.key, required this.issue});
+
+  final SetupIssue issue;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
+    final t = context.tokens;
+    final style = Theme.of(context).textTheme.bodySmall!.copyWith(color: t.textSecondary);
+    final step = switch (issue.step) {
+      SetupStepId.language => l.sectionLanguageMode,
+      SetupStepId.devices => l.sectionDevices,
+      SetupStepId.meetingApp => l.stepMeetingAppTitle,
+      SetupStepId.connection => l.stepConnectionTitle,
+    };
+    final line = Pressable(
+      onPressed: () {
+        ref.read(setupStepsProvider.notifier).open(issue.step);
+        // After the step has opened, so the whole of it can come into view.
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          final target = setupStepKeys[issue.step]!.currentContext;
+          if (target != null && target.mounted) {
+            Scrollable.ensureVisible(target, duration: const Duration(milliseconds: 200), curve: Curves.ease);
+          }
+        });
+      },
+      builder: (context, s) => FocusRing(
+        visible: s.focused,
+        radius: t.controlRadius,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+          decoration: BoxDecoration(
+            color: s.pressed ? t.subtleFillPressed : (s.hovered ? t.subtleFill : Colors.transparent),
+            borderRadius: BorderRadius.circular(t.controlRadius),
+          ),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Padding(
+                padding: const EdgeInsets.only(top: 1),
+                child: Icon(Icons.block, size: 14, color: t.textSecondary),
+              ),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Text.rich(
+                  TextSpan(
+                    children: [
+                      TextSpan(
+                        text: '$step: ',
+                        style: TextStyle(color: t.textPrimary, fontWeight: FontWeight.w600),
+                      ),
+                      TextSpan(text: issue.text),
+                    ],
+                  ),
+                  style: style,
+                ),
+              ),
+              Icon(Icons.chevron_right, size: 16, color: t.textSecondary),
+            ],
+          ),
+        ),
+      ),
+    );
+    return MergeSemantics(child: Semantics(button: true, child: line));
   }
 }
 
@@ -295,10 +372,13 @@ class _StartFooter extends ConsumerWidget {
     final setup = ref.watch(setupProvider);
     final connection = ref.watch(connectionProvider);
     final l = context.l10n;
-    final blockers = startBlockers(setup, l, ref.watch(hostPlatformProvider), connection: connection);
+    final blockers = [
+      for (final i in setupIssues(setup, l, ref.watch(hostPlatformProvider), connection: connection))
+        if (i.kind == IssueKind.blocker) i,
+    ];
     final running = engine != EngineState.idle;
-    final t = context.tokens;
     return Padding(
+      key: const Key('start-footer'),
       padding: const EdgeInsets.all(12),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -319,22 +399,10 @@ class _StartFooter extends ConsumerWidget {
               icon: const Icon(Icons.play_arrow),
               label: Text(l.startSession),
             ),
-            for (final reason in blockers)
+            for (final (index, issue) in blockers.indexed)
               Padding(
-                padding: const EdgeInsets.only(top: 6),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Icon(Icons.block, size: 14, color: t.textSecondary),
-                    const SizedBox(width: 6),
-                    Expanded(
-                      child: Text(
-                        reason,
-                        style: Theme.of(context).textTheme.bodySmall!.copyWith(color: t.textSecondary),
-                      ),
-                    ),
-                  ],
-                ),
+                padding: const EdgeInsets.only(top: 4),
+                child: _BlockerLine(key: Key('blocker-${issue.step.name}-$index'), issue: issue),
               ),
           ],
         ],

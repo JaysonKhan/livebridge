@@ -5,11 +5,11 @@ import '../bridge/models.dart';
 import '../l10n/labels.dart';
 import '../state/connection_state.dart';
 import '../state/setup_state.dart';
-import 'setup_panel.dart';
 import 'theme/tokens.dart';
 import 'voice_picker.dart';
 
-/// The two synthesized voices of a session: the one that speaks my translation and the one that speaks theirs.
+/// The synthesized voices a session speaks with: theirs (incoming audio and two-way) and mine (two-way only). The
+/// Language and mode step shows it only in those modes.
 ///
 /// It shows what was chosen from what is saved with the choice and never asks the gateway itself: the access token
 /// travels only when the owner opens a picker (or starts a session), to the address as it stands at that moment.
@@ -37,38 +37,36 @@ class VoicesSection extends ConsumerWidget {
     final incoming = (id: choice.inId, name: choice.inName);
     String current(({String? id, String? name}) voice) => voice.id == null ? l.voiceDefault : voice.name ?? voice.id!;
 
-    return SectionCard(
-      title: l.sectionVoices,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
+    final speaksMine = mode == SessionMode.bidirectional;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(l.sectionVoices, style: Theme.of(context).textTheme.labelLarge),
+        const SizedBox(height: 4),
+        // Only the bidirectional mode speaks my translation into the call.
+        if (speaksMine) ...[
           _VoiceChoice(
             name: 'voice-out',
             label: l.voiceOut,
             current: current(out),
-            // Only the bidirectional mode speaks my translation into the call.
-            onChange: canList && mode == SessionMode.bidirectional
-                ? () => showVoicePicker(context, direction: Direction.out)
-                : null,
+            onChange: canList ? () => showVoicePicker(context, direction: Direction.out) : null,
           ),
           const SizedBox(height: 12),
-          _VoiceChoice(
-            name: 'voice-in',
-            label: l.voiceIn,
-            current: current(incoming),
-            onChange: canList && mode != SessionMode.captions
-                ? () => showVoicePicker(context, direction: Direction.incoming)
-                : null,
-          ),
-          if (!canList && connection.mode != ConnectionMode.keys) ...[
-            const SizedBox(height: 8),
-            Text(
-              l.voiceNeedsToken,
-              style: Theme.of(context).textTheme.bodySmall!.copyWith(color: context.tokens.textSecondary),
-            ),
-          ],
         ],
-      ),
+        _VoiceChoice(
+          name: 'voice-in',
+          label: l.voiceIn,
+          current: current(incoming),
+          onChange: canList ? () => showVoicePicker(context, direction: Direction.incoming) : null,
+        ),
+        if (!canList && connection.mode != ConnectionMode.keys) ...[
+          const SizedBox(height: 8),
+          Text(
+            l.voiceNeedsToken,
+            style: Theme.of(context).textTheme.bodySmall!.copyWith(color: context.tokens.textSecondary),
+          ),
+        ],
+      ],
     );
   }
 }

@@ -17,6 +17,7 @@ class PlatformExpander extends StatefulWidget {
     required this.children,
     this.subtitle,
     this.icon,
+    this.leading,
     this.controller,
     this.enabled = true,
     this.onExpansionChanged,
@@ -27,6 +28,9 @@ class PlatformExpander extends StatefulWidget {
   final String title;
   final String? subtitle;
   final IconData? icon;
+
+  /// Drawn where [icon] goes, in its place: a status mark rather than a symbol.
+  final Widget? leading;
   final List<Widget> children;
 
   /// Drives the expander from outside (e.g. to fold it); one is made when null.
@@ -121,7 +125,10 @@ class _PlatformExpanderState extends State<PlatformExpander> with AutomaticKeepA
               ),
               child: Row(
                 children: [
-                  if (widget.icon case final icon?) ...[
+                  if (widget.leading case final leading?) ...[
+                    leading,
+                    SizedBox(width: t.isWindows ? 16 : 10),
+                  ] else if (widget.icon case final icon?) ...[
                     Icon(icon, size: t.isWindows ? 20 : 18, color: enabled ? t.textPrimary : t.textDisabled),
                     SizedBox(width: t.isWindows ? 16 : 10),
                   ],

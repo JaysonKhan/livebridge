@@ -62,23 +62,22 @@ Future<void> _filter(WidgetTester tester, String facet, String entry) async {
 
 void main() {
   group('the Voices group', () {
-    testWidgets('rows follow the mode', (tester) async {
+    testWidgets('rows follow the mode: only the voices the mode speaks', (tester) async {
       final c = await pumpApp(tester);
       await fillToken();
-      expect(find.text(en.sectionVoices), findsOneWidget);
-      expect(find.text(en.voiceOut), findsOneWidget);
-      expect(find.text(en.voiceIn), findsOneWidget);
-      // Captions only: nothing is spoken either way.
-      expect([_enabled(_outChange), _enabled(_inChange)], [false, false]);
+      // Captions only: nothing is spoken either way, so there are no voices to choose.
+      expect(find.text(en.sectionVoices), findsNothing);
+      expect([_outChange, _inChange], everyElement(findsNothing));
 
       c.read(setupProvider.notifier).setMode(SessionMode.incoming);
       await tester.pump();
-      expect([_enabled(_outChange), _enabled(_inChange)], [false, true]);
+      expect(find.text(en.sectionVoices), findsOneWidget);
+      expect(_outChange, findsNothing);
+      expect(_enabled(_inChange), isTrue);
 
       c.read(setupProvider.notifier).setMode(SessionMode.bidirectional);
       await tester.pump();
       expect([_enabled(_outChange), _enabled(_inChange)], [true, true]);
-      // A row that cannot be changed keeps its text.
       expect(_text('voice-out-current'), en.voiceDefault);
       expect(_text('voice-in-current'), en.voiceDefault);
     });

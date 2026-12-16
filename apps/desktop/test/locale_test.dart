@@ -90,7 +90,8 @@ void main() {
     testWidgets('a known code shows its localized message and keeps the code', (tester) async {
       await pumpApp(tester, forceLocale: const Locale('uz'));
       await push(const ErrorEvent(code: 'tts_failed', message: 'TTS provider returned 500'));
-      expect(find.text("tts_failed: Gapni ovozga aylantirib bo'lmadi."), findsOneWidget);
+      expect(find.text("Gapni ovozga aylantirib bo'lmadi."), findsOneWidget);
+      expect(find.text('Kod: tts_failed'), findsOneWidget);
       expect(find.textContaining('TTS provider'), findsNothing);
     });
 
@@ -104,17 +105,18 @@ void main() {
           device: 'virtual_mic',
         ),
       );
-      expect(find.textContaining('device: "BlackHole 2ch" virtual mikrofonini ochib bo\'lmadi.'), findsOneWidget);
+      expect(find.textContaining('"BlackHole 2ch" virtual mikrofonini ochib bo\'lmadi.'), findsOneWidget);
+      expect(find.text('Kod: device'), findsOneWidget);
       expect(find.textContaining('HRESULT'), findsNothing);
 
       await push(const ErrorEvent(code: 'device', message: 'raw', fatal: true, device: 'headphones'));
-      expect(find.textContaining('device: "AirPods" naushnigini ochib bo\'lmadi.'), findsOneWidget);
+      expect(find.textContaining('"AirPods" naushnigini ochib bo\'lmadi.'), findsOneWidget);
 
       // A host that does not say which device (macOS today, a test tone): still the user's language.
       await push(const ErrorEvent(code: 'device', message: 'cannot open that output device'));
       expect(
         find.text(
-          "device: Audio qurilmani ochib bo'lmadi. U ulanganini va boshqa dastur uni band qilmaganini "
+          "Audio qurilmani ochib bo'lmadi. U ulanganini va boshqa dastur uni band qilmaganini "
           'tekshiring.',
         ),
         findsOneWidget,
@@ -124,13 +126,15 @@ void main() {
     testWidgets('an unknown code falls back to the raw message', (tester) async {
       await pumpApp(tester, forceLocale: const Locale('ru'));
       await push(const ErrorEvent(code: 'mystery', message: 'Something odd'));
-      expect(find.text('mystery: Something odd'), findsOneWidget);
+      expect(find.text('Something odd'), findsOneWidget);
+      expect(find.text('Код: mystery'), findsOneWidget);
     });
 
     testWidgets('a fatal error adds the localized session-ended note', (tester) async {
       await pumpApp(tester, forceLocale: const Locale('tr'));
       await push(const ErrorEvent(code: 'session_expired', message: 'expired', fatal: true));
-      expect(find.textContaining('session_expired: Oturumun süresi doldu.'), findsOneWidget);
+      expect(find.textContaining('Oturumun süresi doldu.'), findsOneWidget);
+      expect(find.textContaining('session_expired'), findsOneWidget);
       expect(find.textContaining('(oturum sona erdi)'), findsOneWidget);
     });
   });

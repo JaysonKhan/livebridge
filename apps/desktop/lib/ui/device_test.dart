@@ -14,7 +14,10 @@ import 'theme/tokens.dart';
 
 /// Device test "wizard": level meters, test tones and microphone permission. Never joins a meeting.
 class DeviceTestSection extends ConsumerStatefulWidget {
-  const DeviceTestSection({super.key});
+  const DeviceTestSection({super.key, this.nested = false});
+
+  /// Drawn as a row inside another section (Devices) instead of a card of its own.
+  final bool nested;
 
   @override
   ConsumerState<DeviceTestSection> createState() => _DeviceTestSectionState();
@@ -73,7 +76,10 @@ class _DeviceTestSectionState extends ConsumerState<DeviceTestSection> {
       title: l.testDevicesTitle,
       subtitle: running ? l.testDevicesUnavailable : l.testDevicesSubtitle,
       onExpansionChanged: _onExpansion,
-      childrenPadding: EdgeInsets.fromLTRB(context.tokens.cardPadding, 0, context.tokens.cardPadding, 16),
+      nested: widget.nested,
+      childrenPadding: widget.nested
+          ? const EdgeInsets.fromLTRB(12, 0, 0, 8)
+          : EdgeInsets.fromLTRB(context.tokens.cardPadding, 0, context.tokens.cardPadding, 16),
       children: const [_Meters(), SizedBox(height: 12), _Tones(), SizedBox(height: 12), _Permission()],
     );
   }

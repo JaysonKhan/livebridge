@@ -9,7 +9,7 @@ import 'harness.dart';
 void main() {
   // The fake: a microphone and headphones chosen, captions, no meeting app; the gateway mode without a token.
   testWidgets('after load only steps that need the person are open', (tester) async {
-    final c = await pumpApp(tester);
+    final c = await pumpApp(tester, openSteps: false);
     expect(c.read(stepStatusesProvider), {
       SetupStepId.language: StepStatus.ready,
       SetupStepId.devices: StepStatus.ready,
@@ -20,7 +20,7 @@ void main() {
   });
 
   testWidgets('a step that gets worse opens, and one that gets better stays open', (tester) async {
-    final c = await pumpApp(tester);
+    final c = await pumpApp(tester, openSteps: false);
     final steps = c.read(setupStepsProvider.notifier)..setOpen(SetupStepId.meetingApp, false);
     c.read(setupProvider.notifier).setMic(null);
     await tester.pump();
@@ -39,7 +39,7 @@ void main() {
   });
 
   testWidgets('a blocker that clears and comes back opens the step again', (tester) async {
-    final c = await pumpApp(tester);
+    final c = await pumpApp(tester, openSteps: false);
     final setup = c.read(setupProvider.notifier)..setMode(SessionMode.incoming);
     final steps = c.read(setupStepsProvider.notifier)..setOpen(SetupStepId.meetingApp, false);
     setup.selectSource(100);

@@ -66,7 +66,8 @@ void main() {
     await pushFinishedTurn(Direction.out, 1, 'Salom', 'Hello');
     await tester.tap(good('out', 1));
     await tester.pump();
-    expect(find.text('no_analytics: Not available'), findsOneWidget);
+    expect(find.text('Not available'), findsOneWidget);
+    expect(find.text(en.errorCode('no_analytics')), findsOneWidget);
     expect(find.descendant(of: good('out', 1), matching: find.byIcon(Icons.thumb_up_outlined)), findsOneWidget);
   });
 }

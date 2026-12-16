@@ -287,16 +287,6 @@ class AppLocalizationsUz extends AppLocalizations {
   String get deviceHeadphones => 'Naushnik';
 
   @override
-  String virtualMicFound(String name) {
-    return 'Virtual mikrofon: $name topildi';
-  }
-
-  @override
-  String virtualMicFoundWindows(String name) {
-    return 'Virtual mikrofon: $name topildi. Uchrashuv ilovasida mikrofon sifatida CABLE Output\'ni tanlang.';
-  }
-
-  @override
   String get blackHoleMissingNotice =>
       'BlackHole 2ch o\'rnatilmagan — chiquvchi ovoz mavjud emas, subtitrlar ishlayveradi';
 
@@ -314,9 +304,6 @@ class AppLocalizationsUz extends AppLocalizations {
   }
 
   @override
-  String get sectionMeetingSource => 'Uchrashuv manbai';
-
-  @override
   String get noAudioApps =>
       'Hozir hech bir ilova ovoz ishlatmayapti. Uchrashuv ilovasini oching va «Yangilash» tugmasini bosing.';
 
@@ -327,9 +314,6 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String get processPlaying => 'ovoz chiqarmoqda';
-
-  @override
-  String get sectionGateway => 'Chiquvchi gaplar va ulanish';
 
   @override
   String get outgoingTurnMode => 'Gapni yuborish usuli';
