@@ -16,4 +16,17 @@ std::string TransportFromConnectorId(const std::string& connector_id) {
   return "other";
 }
 
+std::string FormFactorName(unsigned form_factor) {
+  // EndpointFormFactor: Speakers = 1, Headphones = 3, Headset = 5.
+  switch (form_factor) {
+    case 1:
+      return "speakers";
+    case 3:
+    case 5:
+      return "headphones";
+    default:
+      return "other";
+  }
+}
+
 }  // namespace livebridge

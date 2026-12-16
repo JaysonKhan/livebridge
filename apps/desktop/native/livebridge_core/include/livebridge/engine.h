@@ -164,6 +164,9 @@ struct EngineConfig {
   /// well-formed is treated as not chosen.
   std::string out_voice_id;
   std::string in_voice_id;
+  /// Names and terms said in the call: speech-to-text listens for them and translations keep them as written. Empty:
+  /// none.
+  std::vector<std::string> keyterms;
 
   /// False when a required key is missing or has a wrong value; `out` is then left as it was.
   static bool parse(const Json& settings, EngineConfig& out);

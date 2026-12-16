@@ -281,6 +281,8 @@ export class TestClient {
       in?: object;
       translation_model?: string;
       voices?: { out?: string; in?: string };
+      glossary?: { source: string; target: string }[];
+      keyterms?: string[];
     } = {},
   ) {
     this.send({
@@ -311,6 +313,8 @@ export class TestClient {
       },
       translation_model: overrides.translation_model,
       voices: overrides.voices,
+      glossary: overrides.glossary,
+      keyterms: overrides.keyterms,
     } as ClientMessage);
     return this.message("session.ready");
   }

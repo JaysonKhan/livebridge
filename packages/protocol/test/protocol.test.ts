@@ -8,6 +8,9 @@ import {
   FrameError,
   LANGS,
   LANGUAGES,
+  MAX_KEYTERM_LENGTH,
+  MAX_KEYTERMS,
+  MAX_KEYTERMS_TOTAL_LENGTH,
   MAX_PAYLOAD_BYTES,
   parseClientMessage,
   parseSessionRequest,
@@ -130,6 +133,31 @@ test("session.configure accepts optional voices and refuses malformed ids", () =
   for (const bad of ["short", "a".repeat(41), "../../etc/passwd", "id with space"])
     assert.equal(ok({ in: bad }), false, bad);
   assert.equal(clientMessage.safeParse(valid).success, true); // absent stays valid
+});
+
+test("session.configure takes keyterms within what speech-to-text accepts", () => {
+  const valid = JSON.parse(configure(outDir, inDir));
+  const parse = (keyterms: unknown) => clientMessage.safeParse({ ...valid, keyterms });
+  const ok = (keyterms: unknown) => parse(keyterms).success;
+  assert.equal(ok(["Google Meet", "Zoom"]), true);
+  assert.equal(ok([]), true);
+  assert.equal(clientMessage.safeParse(valid).success, true); // absent stays valid
+  // Spaces around a term are not part of it; a term of spaces only is refused.
+  const trimmed = parse(["  Upwork "]);
+  assert.deepEqual(trimmed.success && trimmed.data.type === "session.configure" && trimmed.data.keyterms, ["Upwork"]);
+  assert.equal(ok(["   "]), false);
+  assert.equal(ok([""]), false);
+  assert.equal(ok([7]), false);
+  assert.equal(ok("Google Meet"), false);
+  // 50 terms of 20 characters = 1000 characters in all: the most there can be.
+  const term = (i: number, length: number) => String(i).padStart(2, "0") + "x".repeat(length - 2);
+  assert.equal(ok(Array.from({ length: MAX_KEYTERMS }, (_, i) => term(i, 20))), true);
+  assert.equal(ok(Array.from({ length: MAX_KEYTERMS + 1 }, (_, i) => term(i, 3))), false);
+  assert.equal(ok(["x".repeat(MAX_KEYTERM_LENGTH)]), true);
+  assert.equal(ok(["x".repeat(MAX_KEYTERM_LENGTH + 1)]), false);
+  // 21 terms of 48 characters stay under the count and length limits but pass 1000 characters in all.
+  assert.equal(ok(Array.from({ length: 21 }, (_, i) => term(i, 48))), false);
+  assert.equal(MAX_KEYTERMS_TOTAL_LENGTH, 1000);
 });
 
 test("the language table matches the shared fixture the app's list is tested against", () => {

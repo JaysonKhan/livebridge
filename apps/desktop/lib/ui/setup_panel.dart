@@ -206,6 +206,7 @@ class _LanguageAndMode extends ConsumerWidget {
     final theirLang = ref.watch(setupProvider.select((s) => s.targetLang));
     final names = ref.watch(languageNamesProvider(l.localeName)).value ?? const <String, String>{};
     final mode = ref.watch(setupProvider.select((s) => s.mode));
+    final keyterms = ref.watch(setupProvider.select((s) => s.keyterms));
     final notifier = ref.read(setupProvider.notifier);
     return SectionCard(
       title: l.sectionLanguageMode,
@@ -230,6 +231,16 @@ class _LanguageAndMode extends ConsumerWidget {
           ),
           const SizedBox(height: 12),
           ChoiceList<SessionMode>(options: modes, value: mode, onChanged: notifier.setMode),
+          const SizedBox(height: 12),
+          // Heard and translated as written: product names and people's names speech recognition would mishear.
+          StateTextField(
+            key: const Key('keyterms'),
+            label: l.keytermsLabel,
+            hint: l.keytermsHint,
+            maxLines: 3,
+            value: keyterms,
+            onChanged: notifier.setKeyterms,
+          ),
         ],
       ),
     );
@@ -533,11 +544,24 @@ class _ConnectionSummary extends ConsumerWidget {
 
 /// A text field backed by state: follows outside changes (settings load) without fighting the user's typing.
 class StateTextField extends StatefulWidget {
-  const StateTextField({super.key, required this.label, required this.value, required this.onChanged});
+  const StateTextField({
+    super.key,
+    required this.label,
+    required this.value,
+    required this.onChanged,
+    this.hint,
+    this.maxLines = 1,
+  });
 
   final String label;
   final String value;
   final ValueChanged<String> onChanged;
+
+  /// Shown in the empty field.
+  final String? hint;
+
+  /// The most lines the field grows to as text wraps or lines are added.
+  final int maxLines;
 
   @override
   State<StateTextField> createState() => _StateTextFieldState();
@@ -565,9 +589,11 @@ class _StateTextFieldState extends State<StateTextField> {
       child: TextField(
         controller: _controller,
         autocorrect: false,
+        minLines: 1,
+        maxLines: widget.maxLines,
         onChanged: widget.onChanged,
         style: Theme.of(context).textTheme.bodyLarge!.copyWith(color: context.tokens.textPrimary),
-        decoration: const InputDecoration(),
+        decoration: InputDecoration(hintText: widget.hint),
       ),
     );
   }

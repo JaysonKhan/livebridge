@@ -262,6 +262,9 @@ export class Session {
         return this.error("bad_message", "voice is not on the allowed list");
       }
     }
+    // A keyterm is said as it is written, so translations keep it unchanged.
+    const keyterms = message.keyterms ?? [];
+    const glossary = [...(message.glossary ?? []), ...keyterms.map((term) => ({ source: term, target: term }))];
     for (const direction of ["out", "in"] as const) {
       const directionConfig = message.directions[direction];
       if (!directionConfig.enabled) continue;
@@ -273,7 +276,8 @@ export class Session {
           factory,
           translationModel: model,
           voiceId: message.voices?.[direction],
-          glossary: message.glossary ?? [],
+          glossary,
+          keyterms,
           echo: this.echo,
           log,
           emit: (m) => this.send(m),

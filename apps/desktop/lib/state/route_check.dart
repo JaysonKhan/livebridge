@@ -2,6 +2,7 @@ import '../bridge/models.dart';
 import '../l10n/app_localizations.dart';
 import 'connection_state.dart';
 import 'host_platform.dart';
+import 'keyterms.dart';
 import 'setup_state.dart';
 
 const blackHoleInstallHint = 'brew install blackhole-2ch';
@@ -42,6 +43,9 @@ List<String> startBlockers(
   }
   if (s.mode == SessionMode.incoming && s.sourcePids.isEmpty) reasons.add(l.blockIncomingNeedsSource);
   if (s.myLang == s.targetLang) reasons.add(l.blockSameLanguages);
+  if (!keytermsFit(parseKeyterms(s.keyterms))) {
+    reasons.add(l.blockKeytermsTooMany(kMaxKeyterms, kMaxKeytermLength, kMaxKeytermsTotalLength));
+  }
   switch (connection.mode) {
     case ConnectionMode.account:
       // Only a balance known to be empty blocks; an unknown one (offline) never does.
@@ -75,6 +79,11 @@ List<String> routeWarnings(SetupState s, AppLocalizations l, HostPlatform platfo
       systemOutput != null &&
       systemOutput.uid != phones.uid) {
     warnings.add(l.warnHeadphonesNotSystemOutput(phones.name, systemOutput.name));
+  }
+
+  // Both ways the microphone is translated: loudspeakers put the other side's voice and the translation into it.
+  if (s.mode == SessionMode.bidirectional && phones != null && phones.isSpeakers) {
+    warnings.add(l.warnSpeakersBidirectional(phones.name));
   }
   return warnings;
 }

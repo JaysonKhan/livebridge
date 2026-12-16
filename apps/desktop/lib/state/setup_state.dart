@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../bridge/languages.dart';
 import '../bridge/models.dart';
 import '../l10n/app_localizations.dart';
+import 'keyterms.dart';
 import 'providers.dart';
 import 'session_state.dart';
 
@@ -63,6 +64,7 @@ class SetupState {
     this.gatewayUrl = 'http://127.0.0.1:8201',
     this.accessToken = '',
     this.translationModel = '',
+    this.keyterms = '',
     this.voices = const {},
     this.micPermission = 'undetermined',
     this.lostDevices = const [],
@@ -92,6 +94,9 @@ class SetupState {
   final String gatewayUrl;
   final String accessToken;
   final String translationModel;
+
+  /// The names and terms field as typed: commas or line breaks between terms ([parseKeyterms]).
+  final String keyterms;
 
   /// The voices chosen in each connection mode: the lists differ, so the choice is remembered per mode.
   final Map<ConnectionMode, VoiceChoice> voices;
@@ -125,6 +130,7 @@ class SetupState {
     String? gatewayUrl,
     String? accessToken,
     String? translationModel,
+    String? keyterms,
     Map<ConnectionMode, VoiceChoice>? voices,
     String? micPermission,
     List<LostDevice>? lostDevices,
@@ -147,6 +153,7 @@ class SetupState {
     gatewayUrl: gatewayUrl ?? this.gatewayUrl,
     accessToken: accessToken ?? this.accessToken,
     translationModel: translationModel ?? this.translationModel,
+    keyterms: keyterms ?? this.keyterms,
     voices: voices ?? this.voices,
     micPermission: micPermission ?? this.micPermission,
     lostDevices: lostDevices ?? this.lostDevices,
@@ -200,6 +207,7 @@ class SetupState {
     // Always both: the gateway ignores the voice of a direction that does not speak.
     outVoiceId: voicesFor(connection).outId,
     inVoiceId: voicesFor(connection).inId,
+    keyterms: parseKeyterms(keyterms),
   );
 }
 
@@ -244,6 +252,7 @@ class SetupNotifier extends Notifier<SetupState> {
         gatewayUrl: saved['gatewayUrl'] as String?,
         accessToken: saved['accessToken'] as String?,
         translationModel: saved['translationModel'] as String?,
+        keyterms: (saved['keyterms'] as List?)?.whereType<String>().join(', '),
         voices: {
           for (final mode in ConnectionMode.values)
             mode: VoiceChoice(
@@ -341,6 +350,7 @@ class SetupNotifier extends Notifier<SetupState> {
   void setGatewayUrl(String v) => state = state.copyWith(gatewayUrl: v);
   void setAccessToken(String v) => state = state.copyWith(accessToken: v);
   void setTranslationModel(String v) => state = state.copyWith(translationModel: v);
+  void setKeyterms(String v) => state = state.copyWith(keyterms: v);
   void dismissNotice() => state = state.copyWith(lostDevices: const []);
 
   /// Saves preference keys; a failure shows up in the error strip.

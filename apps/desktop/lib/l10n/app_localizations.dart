@@ -412,6 +412,12 @@ abstract class AppLocalizations {
   /// **'Choose two different languages.'**
   String get blockSameLanguages;
 
+  /// No description provided for @blockKeytermsTooMany.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many names and terms: at most {count}, each up to {length} characters, {total} characters in all.'**
+  String blockKeytermsTooMany(int count, int length, int total);
+
   /// No description provided for @blockEnterGateway.
   ///
   /// In en, this message translates to:
@@ -447,6 +453,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The translation will play on \"{headphones}\", but the system sends sound to \"{output}\". Speakers next to the microphone cause echo.'**
   String warnHeadphonesNotSystemOutput(String headphones, String output);
+
+  /// No description provided for @warnSpeakersBidirectional.
+  ///
+  /// In en, this message translates to:
+  /// **'\"{headphones}\" is a loudspeaker: the microphone hears the other side and the translation, so words you did not say can get translated. Use headphones. If headphones are plugged into this output, ignore this.'**
+  String warnSpeakersBidirectional(String headphones);
 
   /// No description provided for @noticeMicLost.
   ///
@@ -699,6 +711,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Translation model (optional)'**
   String get translationModelOptional;
+
+  /// No description provided for @keytermsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Names and terms (optional)'**
+  String get keytermsLabel;
+
+  /// No description provided for @keytermsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Google Meet, Zoom, names — comma-separated'**
+  String get keytermsHint;
 
   /// No description provided for @testDevicesTitle.
   ///

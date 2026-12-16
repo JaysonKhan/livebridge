@@ -144,6 +144,7 @@ void main() {
       outCommit: OutCommit.turnPrediction,
       translationModel: null,
       outVoiceId: 'voiceChosenOut01',
+      keyterms: ['Google Meet'],
     );
     expect(c.toMap(), {
       'gatewayUrl': 'http://x',
@@ -159,6 +160,7 @@ void main() {
       'translationModel': null,
       'outVoiceId': 'voiceChosenOut01',
       'inVoiceId': null,
+      'keyterms': ['Google Meet'],
       'connection': 'token',
       'elevenlabsApiKey': null,
       'geminiApiKey': null,

@@ -186,6 +186,11 @@ class AppLocalizationsRu extends AppLocalizations {
   String get blockSameLanguages => 'Выберите два разных языка.';
 
   @override
+  String blockKeytermsTooMany(int count, int length, int total) {
+    return 'Слишком много имён и терминов: не больше $count, каждый до $length символов, всего до $total символов.';
+  }
+
+  @override
   String get blockEnterGateway => 'Укажите адрес шлюза: нажмите «Изменить» рядом с подключением.';
 
   @override
@@ -205,6 +210,11 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String warnHeadphonesNotSystemOutput(String headphones, String output) {
     return 'Перевод будет звучать на устройстве «$headphones», а система выводит звук на «$output». Динамики рядом с микрофоном дают эхо.';
+  }
+
+  @override
+  String warnSpeakersBidirectional(String headphones) {
+    return '«$headphones» — это динамики, а не наушники: микрофон слышит собеседника и перевод, поэтому могут переводиться слова, которых вы не говорили. Наденьте наушники. Если наушники подключены к этому выходу, не обращайте внимания.';
   }
 
   @override
@@ -349,6 +359,12 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get translationModelOptional => 'Модель перевода (необязательно)';
+
+  @override
+  String get keytermsLabel => 'Имена и термины (необязательно)';
+
+  @override
+  String get keytermsHint => 'Google Meet, Zoom, имена — через запятую';
 
   @override
   String get testDevicesTitle => 'Проверка устройств';

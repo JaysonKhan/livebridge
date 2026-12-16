@@ -173,6 +173,11 @@ bool EngineConfig::parse(const Json& settings, EngineConfig& out) {
     config.out_voice_id = *voice;
   if (const std::string* voice = string_member(settings, "inVoiceId"); voice && is_voice_id(*voice))
     config.in_voice_id = *voice;
+  // Only the strings; the app has already trimmed them and kept them within the gateway's limits.
+  if (const Json* terms = settings.find("keyterms")) {
+    for (const Json& term : terms->as_array())
+      if (term.is_string() && !term.as_string().empty()) config.keyterms.push_back(term.as_string());
+  }
   out = std::move(config);
   return true;
 }
@@ -637,6 +642,10 @@ void Engine::on_transport_open() {
   if (!config.out_voice_id.empty()) voices.emplace_back("out", config.out_voice_id);
   if (!config.in_voice_id.empty()) voices.emplace_back("in", config.in_voice_id);
   if (!voices.empty()) configure.emplace_back("voices", Json(std::move(voices)));
+  if (!config.keyterms.empty()) {
+    Json::Array terms(config.keyterms.begin(), config.keyterms.end());
+    configure.emplace_back("keyterms", Json(std::move(terms)));
+  }
   host_.send_text(Json(std::move(configure)).dump());
   gateway_out_commit_ = config.out_commit;
 }

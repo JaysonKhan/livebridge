@@ -186,6 +186,11 @@ class AppLocalizationsUz extends AppLocalizations {
   String get blockSameLanguages => 'Ikki xil til tanlang.';
 
   @override
+  String blockKeytermsTooMany(int count, int length, int total) {
+    return 'Nomlar va atamalar juda ko\'p: ko\'pi bilan $count ta, har biri $length belgigacha, jami $total belgi.';
+  }
+
+  @override
   String get blockEnterGateway => 'Gateway manzilini kiriting: ulanish yonidagi «O\'zgartirish» tugmasini bosing.';
 
   @override
@@ -205,6 +210,11 @@ class AppLocalizationsUz extends AppLocalizations {
   @override
   String warnHeadphonesNotSystemOutput(String headphones, String output) {
     return 'Tarjima \"$headphones\" qurilmasida yangraydi, tizim esa ovozni \"$output\" qurilmasiga chiqaradi. Mikrofon yonidagi karnaylar aks-sado beradi.';
+  }
+
+  @override
+  String warnSpeakersBidirectional(String headphones) {
+    return '\"$headphones\" — karnay: mikrofon suhbatdoshni ham, tarjimani ham eshitadi, shunda siz aytmagan gaplar ham tarjima bo\'lib ketishi mumkin. Naushnik taqing. Naushnik shu chiqishga ulangan bo\'lsa, buni e\'tiborsiz qoldiring.';
   }
 
   @override
@@ -350,6 +360,12 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String get translationModelOptional => 'Tarjima modeli (ixtiyoriy)';
+
+  @override
+  String get keytermsLabel => 'Nomlar va atamalar (ixtiyoriy)';
+
+  @override
+  String get keytermsHint => 'Google Meet, Zoom, ismlar — vergul bilan ajrating';
 
   @override
   String get testDevicesTitle => 'Qurilmalarni sinash';

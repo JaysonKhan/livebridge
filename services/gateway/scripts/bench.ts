@@ -286,6 +286,7 @@ async function runDirection(
         },
         translationModel: model,
         glossary: [],
+        keyterms: [],
         log: silentLogger,
         emit: (m) => inbox.messages.push(m),
         sendAudio: () => {

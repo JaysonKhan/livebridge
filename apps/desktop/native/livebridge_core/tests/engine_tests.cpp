@@ -463,6 +463,17 @@ static void test_settings_are_validated() {
   CHECK(voices("../../etc/passwd", 5) == "|");
   CHECK(voices("voiceChosenOut01\n", "voiceChosenIn001 ") == "|");
 
+  // Keyterms: the strings are kept in order; anything else in the list is dropped and never refuses the start.
+  {
+    Json map = settings("bidirectional", "manual");
+    map.set("keyterms", Json(Json::Array{Json("Google Meet"), Json(7), Json(""), Json("Zoom")}));
+    EngineConfig parsed;
+    CHECK(EngineConfig::parse(map, parsed));
+    CHECK(parsed.keyterms == std::vector<std::string>({"Google Meet", "Zoom"}));
+    map.set("keyterms", "Google Meet");
+    CHECK(EngineConfig::parse(map, parsed) && parsed.keyterms.empty());
+  }
+
   // The engine refuses such a map outright: no event, no device, no connection.
   Session s;
   Json bad = settings("incoming", "manual");
@@ -674,6 +685,22 @@ static void test_start_connects_and_configures_each_mode() {
     CHECK(s.engine.start(map));
     s.engine.on_transport_open();
     CHECK(same(at(s.host.sent[0], {"voices"}), R"({"in":"voiceChosenIn001"})"));
+  }
+  {  // the names and terms travel with the configure message
+    Session s;
+    Json map = settings("bidirectional", "manual");
+    map.set("keyterms", Json(Json::Array{Json("Google Meet"), Json("Zoom")}));
+    CHECK(s.engine.start(map));
+    s.engine.on_transport_open();
+    CHECK(same(at(s.host.sent[0], {"keyterms"}), R"(["Google Meet","Zoom"])"));
+  }
+  {  // none, or an empty list: no `keyterms` member
+    Session s;
+    Json map = settings("bidirectional", "manual");
+    map.set("keyterms", Json(Json::Array{}));
+    CHECK(s.engine.start(map));
+    s.engine.on_transport_open();
+    CHECK(!has(s.host.sent[0], "keyterms"));
   }
   {  // a malformed id is left out, and with no voice left there is no `voices` member; the start still succeeds
     Session s;

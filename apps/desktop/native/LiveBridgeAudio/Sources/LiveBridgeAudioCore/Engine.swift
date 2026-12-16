@@ -32,6 +32,8 @@ public struct EngineConfig: Sendable {
     /// well-formed is treated as not chosen.
     public var outVoiceId: String?
     public var inVoiceId: String?
+    /// Names and terms said in the call: speech-to-text listens for them and translations keep them as written.
+    public var keyterms: [String] = []
     /// Linear gain applied to everything this session plays. Diagnostics use a tiny value for inaudible runs.
     public var outputGain: Float = 1
     /// Diagnostics only: feed a generated tone instead of opening the microphone.
@@ -71,6 +73,8 @@ public struct EngineConfig: Sendable {
         // A voice id that is not well-formed is dropped rather than refused: the session then speaks in the default voice.
         outVoiceId = (dictionary["outVoiceId"] as? String).flatMap { Self.isVoiceId($0) ? $0 : nil }
         inVoiceId = (dictionary["inVoiceId"] as? String).flatMap { Self.isVoiceId($0) ? $0 : nil }
+        // Only the strings; the app has already trimmed them and kept them within the gateway's limits.
+        keyterms = ((dictionary["keyterms"] as? [Any]) ?? []).compactMap { $0 as? String }.filter { !$0.isEmpty }
     }
 
     /// The shape of a provider voice id (`VOICE_ID_PATTERN` in packages/protocol): 10 to 40 ASCII letters and digits.
@@ -426,6 +430,7 @@ public final class Engine: @unchecked Sendable {
         if let voice = config.outVoiceId { voices["out"] = voice }
         if let voice = config.inVoiceId { voices["in"] = voice }
         if !voices.isEmpty { configure["voices"] = voices }
+        if !config.keyterms.isEmpty { configure["keyterms"] = config.keyterms }
         return configure
     }
 

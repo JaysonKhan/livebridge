@@ -201,6 +201,16 @@ static void test_transport_from_connector_id() {
   CHECK(TransportFromConnectorId("{2}.\\\\?\\USB#VID_046D&PID_0A44&MI_00#7&1b2") == "usb");
   CHECK(TransportFromConnectorId("{2}.\\\\?\\HDAUDIO#FUNC_01&VEN_10EC&DEV_0257") == "other");
   CHECK(TransportFromConnectorId("") == "other");
+
+  // EndpointFormFactor (mmdeviceapi.h): loudspeakers, the kinds worn on the head, and everything else.
+  CHECK(FormFactorName(1) == "speakers");     // Speakers
+  CHECK(FormFactorName(3) == "headphones");   // Headphones
+  CHECK(FormFactorName(5) == "headphones");   // Headset
+  CHECK(FormFactorName(2) == "other");        // LineLevel
+  CHECK(FormFactorName(4) == "other");        // Microphone
+  CHECK(FormFactorName(9) == "other");        // DigitalAudioDisplayDevice
+  CHECK(FormFactorName(10) == "other");       // UnknownFormFactor
+  CHECK(FormFactorName(0xFFFFFFFF) == "other");
 }
 
 int main(int argc, char** argv) {
