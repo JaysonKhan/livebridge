@@ -69,9 +69,9 @@ Get ready for the call                3 of 4 ready
  ✓ Language and mode   Uzbek → English · Incoming audio
  ✓ Devices             Microphone (Realtek) · Headphones (Realtek)
  ○ Meeting app         Incoming audio needs a meeting app.
-     ○ Chrome    🔊 playing
+     ○ Chrome    playing
      ○ Zoom
-     ◉ None — only my speech is translated
+     ◉ None
      In Zoom or Meet, choose:
        Microphone → CABLE Output (VB-Audio Virtual Cable)
        Speaker    → Headphones (Realtek(R) Audio)
@@ -103,12 +103,13 @@ Get ready for the call                3 of 4 ready
    with No, a warning that the call's sound reaches the microphone and their words can end up in his translation (use
    hold-to-talk or put headphones on). At the bottom, the device test (levels, test tones, permission) as a nested
    expander. Blockers: today's microphone and headphones blockers.
-3. **Meeting app** — the apps that play audio, playing first, as one choice; the last option is "None — only my speech
-   is translated". The process id shows only when two apps have the same name. A Refresh button. Below, "In Zoom or
-   Meet, choose:" with the meeting app's microphone (two-way: the virtual cable's recording side — CABLE Output on
-   Windows, BlackHole on macOS; other modes: the chosen microphone) and speaker (the chosen headphones; never the
-   cable). Without the virtual cable, the notice and download link of today. Blockers: incoming audio without an app,
-   two-way without the cable. Warning: no app in captions or two-way (their speech is not translated).
+3. **Meeting app** — the apps that play audio, playing first, as one choice; the last option is "None", with the line
+   "Only my speech is translated" (left out in incoming audio, which needs an app). The process id shows only when two
+   apps have the same name. A Refresh button. Below, "In Zoom or Meet, choose:" with the meeting app's microphone
+   (two-way: the virtual cable's recording side — CABLE Output on Windows, BlackHole on macOS; other modes: the chosen
+   microphone) and speaker (the chosen headphones; never the cable). Without the virtual cable, the notice and download
+   link of today. Blockers: incoming audio without an app, two-way without the cable. Warning: no app in captions or
+   two-way (their speech is not translated).
 4. **Connection** — the connection line with Change (as today) and the turn mode (the three choices of today).
    Blockers: empty balance, missing keys, gateway address or token.
 

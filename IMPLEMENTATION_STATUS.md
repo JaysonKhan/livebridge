@@ -20,6 +20,12 @@ real audio; the gateway runs on the server behind HTTPS (since 2026-11-26) but n
 translation quality or the cloned voice; all test speech so far was synthetic. By the spec's definition
 (M0–M4 on real hardware with real calls) **the MVP is not accepted yet**.
 
+**Not released — branch `ux-setup-checklist` (2026-12-16):** the setup panel as a four-step checklist (language and
+mode, devices, meeting app, connection) with a status per step; one meeting app at a time, with what to pick in Zoom or
+Meet; a "wearing headphones?" question; a Start blocker opens its step; the error strip reads as a sentence with the
+code below. Design `docs/specs/2026-12-16-setup-checklist-design.md`, plan `docs/plans/2026-12-16-setup-checklist.md`.
+Checked with tests and headless renders only, not in the running app yet.
+
 ## Blockers — what is needed from the owner
 
 | # | Needed | Unblocks |
