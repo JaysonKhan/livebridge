@@ -180,7 +180,7 @@ class AppLocalizationsRu extends AppLocalizations {
       'Для двусторонней озвучки нужен виртуальный микрофон (VB-CABLE), он не установлен.';
 
   @override
-  String get blockIncomingNeedsSource => 'Для входящего звука нужен хотя бы один источник встречи.';
+  String get blockIncomingNeedsSource => 'Для входящего звука выберите приложение встречи.';
 
   @override
   String get blockSameLanguages => 'Выберите два разных языка.';
@@ -1247,4 +1247,75 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get reportRejected =>
       'Сайт не принял сообщение. Проверьте адрес e-mail или снимите отметку «Приложить журнал диагностики» и отправьте снова.';
+
+  @override
+  String get setupChecklistTitle => 'Подготовка к звонку';
+
+  @override
+  String setupStepsReady(int ready, int total) {
+    return 'Готово: $ready из $total';
+  }
+
+  @override
+  String get stepMeetingAppTitle => 'Приложение встречи';
+
+  @override
+  String get stepConnectionTitle => 'Подключение и речь';
+
+  @override
+  String get stepStatusReady => 'Готово';
+
+  @override
+  String get stepStatusWarning => 'Готово, проверьте примечание';
+
+  @override
+  String get stepStatusTodo => 'Требует внимания';
+
+  @override
+  String get meetingAppNone => 'Нет — переводится только моя речь';
+
+  @override
+  String get meetingAppHowTo => 'В Zoom или Google Meet выберите:';
+
+  @override
+  String meetingAppMic(String name) {
+    return 'Микрофон: $name';
+  }
+
+  @override
+  String meetingAppSpeaker(String name) {
+    return 'Динамик: $name';
+  }
+
+  @override
+  String get meetingAppNotCableSpeaker =>
+      'Никогда не выбирайте CABLE Input как динамик: вы перестанете слышать звонок.';
+
+  @override
+  String get wearingHeadphonesQuestion => 'Вы в наушниках?';
+
+  @override
+  String get answerYes => 'Да';
+
+  @override
+  String get answerNo => 'Нет';
+
+  @override
+  String get warnNoHeadphones =>
+      'Без наушников звук звонка попадает в микрофон, и слова собеседника могут оказаться в вашем переводе. Наденьте наушники или используйте «Нажми и говори».';
+
+  @override
+  String get warnNoMeetingApp =>
+      'Приложение встречи не выбрано: речь собеседника не попадёт ни в субтитры, ни в перевод.';
+
+  @override
+  String get moreSettingsTitle => 'Дополнительные настройки';
+
+  @override
+  String get moreSettingsSubtitle => 'Модель перевода';
+
+  @override
+  String errorCode(String code) {
+    return 'Код: $code';
+  }
 }

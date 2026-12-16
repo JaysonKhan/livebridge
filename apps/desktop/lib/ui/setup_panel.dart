@@ -466,7 +466,7 @@ class _MeetingSourceSection extends ConsumerWidget {
                       contentPadding: EdgeInsets.zero,
                       controlAffinity: ListTileControlAffinity.leading,
                       value: selected.contains(p.pid),
-                      onChanged: (v) => notifier.toggleSource(p.pid, v ?? false),
+                      onChanged: (v) => notifier.selectSource(v ?? false ? p.pid : null),
                       title: Text(p.name),
                       subtitle: Text(l.processPid(p.pid)),
                       secondary: p.isPlaying

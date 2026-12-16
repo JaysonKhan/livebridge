@@ -403,7 +403,7 @@ abstract class AppLocalizations {
   /// No description provided for @blockIncomingNeedsSource.
   ///
   /// In en, this message translates to:
-  /// **'Incoming audio needs at least one meeting source.'**
+  /// **'Incoming audio needs a meeting app: choose it in Meeting app.'**
   String get blockIncomingNeedsSource;
 
   /// No description provided for @blockSameLanguages.
@@ -2313,6 +2313,126 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The site did not accept the report. Check the e-mail address, or uncheck \"Include the diagnostic log\" and send it again.'**
   String get reportRejected;
+
+  /// No description provided for @setupChecklistTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Get ready for the call'**
+  String get setupChecklistTitle;
+
+  /// No description provided for @setupStepsReady.
+  ///
+  /// In en, this message translates to:
+  /// **'{ready} of {total} ready'**
+  String setupStepsReady(int ready, int total);
+
+  /// No description provided for @stepMeetingAppTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Meeting app'**
+  String get stepMeetingAppTitle;
+
+  /// No description provided for @stepConnectionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Connection and speaking'**
+  String get stepConnectionTitle;
+
+  /// No description provided for @stepStatusReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready'**
+  String get stepStatusReady;
+
+  /// No description provided for @stepStatusWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready, check the note'**
+  String get stepStatusWarning;
+
+  /// No description provided for @stepStatusTodo.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs your attention'**
+  String get stepStatusTodo;
+
+  /// No description provided for @meetingAppNone.
+  ///
+  /// In en, this message translates to:
+  /// **'None — only my speech is translated'**
+  String get meetingAppNone;
+
+  /// No description provided for @meetingAppHowTo.
+  ///
+  /// In en, this message translates to:
+  /// **'In Zoom or Google Meet, choose:'**
+  String get meetingAppHowTo;
+
+  /// No description provided for @meetingAppMic.
+  ///
+  /// In en, this message translates to:
+  /// **'Microphone: {name}'**
+  String meetingAppMic(String name);
+
+  /// No description provided for @meetingAppSpeaker.
+  ///
+  /// In en, this message translates to:
+  /// **'Speaker: {name}'**
+  String meetingAppSpeaker(String name);
+
+  /// No description provided for @meetingAppNotCableSpeaker.
+  ///
+  /// In en, this message translates to:
+  /// **'Never choose CABLE Input as the speaker: you would stop hearing the call.'**
+  String get meetingAppNotCableSpeaker;
+
+  /// No description provided for @wearingHeadphonesQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you wearing headphones?'**
+  String get wearingHeadphonesQuestion;
+
+  /// No description provided for @answerYes.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes'**
+  String get answerYes;
+
+  /// No description provided for @answerNo.
+  ///
+  /// In en, this message translates to:
+  /// **'No'**
+  String get answerNo;
+
+  /// No description provided for @warnNoHeadphones.
+  ///
+  /// In en, this message translates to:
+  /// **'Without headphones the call\'s sound reaches your microphone, and the other side\'s words can end up in your translation. Put headphones on, or use push-to-talk.'**
+  String get warnNoHeadphones;
+
+  /// No description provided for @warnNoMeetingApp.
+  ///
+  /// In en, this message translates to:
+  /// **'No meeting app chosen: the other side\'s speech is not captioned or translated.'**
+  String get warnNoMeetingApp;
+
+  /// No description provided for @moreSettingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'More settings'**
+  String get moreSettingsTitle;
+
+  /// No description provided for @moreSettingsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Translation model'**
+  String get moreSettingsSubtitle;
+
+  /// No description provided for @errorCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Code: {code}'**
+  String errorCode(String code);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

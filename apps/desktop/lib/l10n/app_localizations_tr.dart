@@ -181,7 +181,7 @@ class AppLocalizationsTr extends AppLocalizations {
       'Çift yönlü ses için sanal mikrofon (VB-CABLE) gerekir, ancak kurulu değil.';
 
   @override
-  String get blockIncomingNeedsSource => 'Gelen ses için en az bir toplantı kaynağı gerekir.';
+  String get blockIncomingNeedsSource => 'Gelen ses için toplantı uygulamasını seçin.';
 
   @override
   String get blockSameLanguages => 'İki farklı dil seçin.';
@@ -1249,4 +1249,75 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get reportRejected =>
       'Site raporu kabul etmedi. E-posta adresini kontrol edin veya \"Tanılama günlüğünü ekle\" işaretini kaldırıp tekrar gönderin.';
+
+  @override
+  String get setupChecklistTitle => 'Görüşmeye hazırlık';
+
+  @override
+  String setupStepsReady(int ready, int total) {
+    return '$total adımdan $ready hazır';
+  }
+
+  @override
+  String get stepMeetingAppTitle => 'Toplantı uygulaması';
+
+  @override
+  String get stepConnectionTitle => 'Bağlantı ve konuşma';
+
+  @override
+  String get stepStatusReady => 'Hazır';
+
+  @override
+  String get stepStatusWarning => 'Hazır, nota bakın';
+
+  @override
+  String get stepStatusTodo => 'İlginizi bekliyor';
+
+  @override
+  String get meetingAppNone => 'Hiçbiri — yalnızca benim konuşmam çevrilir';
+
+  @override
+  String get meetingAppHowTo => 'Zoom veya Google Meet ayarlarında seçin:';
+
+  @override
+  String meetingAppMic(String name) {
+    return 'Mikrofon: $name';
+  }
+
+  @override
+  String meetingAppSpeaker(String name) {
+    return 'Hoparlör: $name';
+  }
+
+  @override
+  String get meetingAppNotCableSpeaker =>
+      'Hoparlör olarak asla CABLE Input\'u seçmeyin: görüşmeyi duyamaz hâle gelirsiniz.';
+
+  @override
+  String get wearingHeadphonesQuestion => 'Kulaklık takıyor musunuz?';
+
+  @override
+  String get answerYes => 'Evet';
+
+  @override
+  String get answerNo => 'Hayır';
+
+  @override
+  String get warnNoHeadphones =>
+      'Kulaklık olmadan görüşmenin sesi mikrofonunuza ulaşır ve karşı tarafın sözleri sizin çevirinize karışabilir. Kulaklık takın veya Bas-konuş kullanın.';
+
+  @override
+  String get warnNoMeetingApp =>
+      'Toplantı uygulaması seçilmedi: karşı tarafın konuşması altyazıya ve çeviriye alınmaz.';
+
+  @override
+  String get moreSettingsTitle => 'Diğer ayarlar';
+
+  @override
+  String get moreSettingsSubtitle => 'Çeviri modeli';
+
+  @override
+  String errorCode(String code) {
+    return 'Kod: $code';
+  }
 }

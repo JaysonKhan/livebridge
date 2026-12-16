@@ -74,6 +74,8 @@ class SetupState {
     this.showTranslated = true,
     this.uiLanguage,
     this.telemetryEnabled = true,
+    this.wearingHeadphones = true,
+    this.loaded = false,
   });
 
   final List<AudioDevice> devices;
@@ -120,6 +122,12 @@ class SetupState {
   /// stays off) or switched the analytics log off before choosing.
   final bool telemetryEnabled;
 
+  /// The answer to "Are you wearing headphones?" in Devices; No only adds a warning.
+  final bool wearingHeadphones;
+
+  /// True once the saved settings and the device list have been read (or reading them failed).
+  final bool loaded;
+
   SetupState copyWith({
     List<AudioDevice>? devices,
     List<AudioProcess>? processes,
@@ -144,6 +152,8 @@ class SetupState {
     bool? showTranslated,
     Object? uiLanguage = _keep,
     bool? telemetryEnabled,
+    bool? wearingHeadphones,
+    bool? loaded,
   }) => SetupState(
     devices: devices ?? this.devices,
     processes: processes ?? this.processes,
@@ -168,6 +178,8 @@ class SetupState {
     showTranslated: showTranslated ?? this.showTranslated,
     uiLanguage: identical(uiLanguage, _keep) ? this.uiLanguage : uiLanguage as String?,
     telemetryEnabled: telemetryEnabled ?? this.telemetryEnabled,
+    wearingHeadphones: wearingHeadphones ?? this.wearingHeadphones,
+    loaded: loaded ?? this.loaded,
   );
 
   /// Physical microphones (anything with input channels; a virtual one is refused by the route check).
@@ -222,6 +234,14 @@ class SetupState {
 /// [commit] when it is an automatic mode, otherwise null.
 OutCommit? _automatic(OutCommit? commit) => commit == OutCommit.manual ? null : commit;
 
+/// The saved meeting apps that are still running, as one: earlier versions let several be ticked. The one playing
+/// audio wins, then the lowest process id.
+Set<int> _oneSource(Set<int> saved, List<AudioProcess> processes) {
+  final live = processes.where((p) => saved.contains(p.pid)).toList()
+    ..sort((a, b) => a.isPlaying == b.isPlaying ? a.pid.compareTo(b.pid) : (a.isPlaying ? -1 : 1));
+  return {if (live.isNotEmpty) live.first.pid};
+}
+
 /// A saved voice id or name, or null when nothing usable is saved.
 String? _savedVoice(Object? value) => value is String && value.isNotEmpty ? value : null;
 
@@ -250,13 +270,12 @@ class SetupNotifier extends Notifier<SetupState> {
       final phones =
           base.outputDevices.where((d) => d.uid == savedPhones).firstOrNull ??
           base.outputDevices.where((d) => d.isDefaultOutput).firstOrNull;
-      final livePids = processes.map((p) => p.pid).toSet();
-      final savedPids = (saved['sourcePids'] as List?)?.whereType<int>() ?? const <int>[];
+      final savedPids = ((saved['sourcePids'] as List?)?.whereType<int>() ?? const <int>[]).toSet();
       final savedCommit = parseWire(OutCommit.values, saved['outCommit']);
       state = base.copyWith(
         micUid: mic?.uid,
         headphonesUid: phones?.uid,
-        sourcePids: savedPids.where(livePids.contains).toSet(),
+        sourcePids: _oneSource(savedPids, processes),
         gatewayUrl: saved['gatewayUrl'] as String?,
         accessToken: saved['accessToken'] as String?,
         translationModel: saved['translationModel'] as String?,
@@ -284,8 +303,11 @@ class SetupNotifier extends Notifier<SetupState> {
             : null,
         // No saved choice: on, unless the analytics log (which sharing uploads) was switched off.
         telemetryEnabled: saved['telemetryEnabled'] as bool? ?? saved['analyticsEnabled'] != false,
+        wearingHeadphones: saved['wearingHeadphones'] as bool?,
+        loaded: true,
       );
     } on Exception catch (e) {
+      if (ref.mounted) state = state.copyWith(loaded: true);
       ref.read(sessionProvider.notifier).reportException(e, 'loadSettings');
     }
   }
@@ -334,10 +356,12 @@ class SetupNotifier extends Notifier<SetupState> {
     }
   }
 
-  void toggleSource(int pid, bool selected) {
-    final next = {...state.sourcePids};
-    selected ? next.add(pid) : next.remove(pid);
-    state = state.copyWith(sourcePids: next);
+  /// The meeting app whose audio is the incoming direction: one at a time, null for none.
+  void selectSource(int? pid) => state = state.copyWith(sourcePids: {?pid});
+
+  void setWearingHeadphones(bool v) {
+    state = state.copyWith(wearingHeadphones: v);
+    _persist({'wearingHeadphones': v});
   }
 
   void setMic(String? uid) => state = state.copyWith(micUid: uid);

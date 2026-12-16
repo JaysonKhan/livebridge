@@ -180,7 +180,7 @@ class AppLocalizationsUz extends AppLocalizations {
       'Ikki tomonlama ovoz uchun virtual mikrofon (VB-CABLE) kerak, u o\'rnatilmagan.';
 
   @override
-  String get blockIncomingNeedsSource => 'Kiruvchi ovoz uchun kamida bitta uchrashuv manbai kerak.';
+  String get blockIncomingNeedsSource => 'Kiruvchi ovoz uchun uchrashuv ilovasini tanlang.';
 
   @override
   String get blockSameLanguages => 'Ikki xil til tanlang.';
@@ -1250,4 +1250,75 @@ class AppLocalizationsUz extends AppLocalizations {
   @override
   String get reportRejected =>
       'Sayt xabarni qabul qilmadi. E-pochta manzilini tekshiring yoki «Diagnostika jurnalini qo\'shish» belgisini olib tashlab, qayta yuboring.';
+
+  @override
+  String get setupChecklistTitle => 'Qo\'ng\'iroqqa tayyorgarlik';
+
+  @override
+  String setupStepsReady(int ready, int total) {
+    return '$total tadan $ready tasi tayyor';
+  }
+
+  @override
+  String get stepMeetingAppTitle => 'Uchrashuv ilovasi';
+
+  @override
+  String get stepConnectionTitle => 'Ulanish va gapirish';
+
+  @override
+  String get stepStatusReady => 'Tayyor';
+
+  @override
+  String get stepStatusWarning => 'Tayyor, izohni ko\'ring';
+
+  @override
+  String get stepStatusTodo => 'E\'tiboringiz kerak';
+
+  @override
+  String get meetingAppNone => 'Hech qaysi — faqat mening gapim tarjima qilinadi';
+
+  @override
+  String get meetingAppHowTo => 'Zoom yoki Google Meet sozlamasida tanlang:';
+
+  @override
+  String meetingAppMic(String name) {
+    return 'Mikrofon: $name';
+  }
+
+  @override
+  String meetingAppSpeaker(String name) {
+    return 'Dinamik: $name';
+  }
+
+  @override
+  String get meetingAppNotCableSpeaker =>
+      'Dinamik sifatida hech qachon CABLE Input\'ni tanlamang: qo\'ng\'iroqni eshitmay qolasiz.';
+
+  @override
+  String get wearingHeadphonesQuestion => 'Naushnik taqqanmisiz?';
+
+  @override
+  String get answerYes => 'Ha';
+
+  @override
+  String get answerNo => 'Yo\'q';
+
+  @override
+  String get warnNoHeadphones =>
+      'Naushniksiz qo\'ng\'iroq ovozi mikrofoningizga tushadi va suhbatdoshning gaplari sizning tarjimangizga aralashib ketishi mumkin. Naushnik taqing yoki «Bosib turib gapirish»dan foydalaning.';
+
+  @override
+  String get warnNoMeetingApp =>
+      'Uchrashuv ilovasi tanlanmagan: suhbatdoshning gapi subtitr ham, tarjima ham qilinmaydi.';
+
+  @override
+  String get moreSettingsTitle => 'Qo\'shimcha sozlamalar';
+
+  @override
+  String get moreSettingsSubtitle => 'Tarjima modeli';
+
+  @override
+  String errorCode(String code) {
+    return 'Kod: $code';
+  }
 }

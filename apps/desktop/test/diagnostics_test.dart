@@ -160,7 +160,7 @@ void main() {
 
   testWidgets('describeDevices carries the choice and the list, without device ids', (tester) async {
     final c = await pumpApp(tester);
-    c.read(setupProvider.notifier).toggleSource(100, true);
+    c.read(setupProvider.notifier).selectSource(100);
     final d = describeDevices(c.read(setupProvider));
     expect((d['mic']! as Map)['name'], 'MacBook Microphone');
     expect((d['headphones']! as Map)['transport'], 'bluetooth');

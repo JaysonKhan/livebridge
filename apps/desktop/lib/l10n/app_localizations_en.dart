@@ -179,7 +179,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Bidirectional speech needs a virtual microphone (VB-CABLE), which is not installed.';
 
   @override
-  String get blockIncomingNeedsSource => 'Incoming audio needs at least one meeting source.';
+  String get blockIncomingNeedsSource => 'Incoming audio needs a meeting app: choose it in Meeting app.';
 
   @override
   String get blockSameLanguages => 'Choose two different languages.';
@@ -1243,4 +1243,73 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get reportRejected =>
       'The site did not accept the report. Check the e-mail address, or uncheck \"Include the diagnostic log\" and send it again.';
+
+  @override
+  String get setupChecklistTitle => 'Get ready for the call';
+
+  @override
+  String setupStepsReady(int ready, int total) {
+    return '$ready of $total ready';
+  }
+
+  @override
+  String get stepMeetingAppTitle => 'Meeting app';
+
+  @override
+  String get stepConnectionTitle => 'Connection and speaking';
+
+  @override
+  String get stepStatusReady => 'Ready';
+
+  @override
+  String get stepStatusWarning => 'Ready, check the note';
+
+  @override
+  String get stepStatusTodo => 'Needs your attention';
+
+  @override
+  String get meetingAppNone => 'None — only my speech is translated';
+
+  @override
+  String get meetingAppHowTo => 'In Zoom or Google Meet, choose:';
+
+  @override
+  String meetingAppMic(String name) {
+    return 'Microphone: $name';
+  }
+
+  @override
+  String meetingAppSpeaker(String name) {
+    return 'Speaker: $name';
+  }
+
+  @override
+  String get meetingAppNotCableSpeaker => 'Never choose CABLE Input as the speaker: you would stop hearing the call.';
+
+  @override
+  String get wearingHeadphonesQuestion => 'Are you wearing headphones?';
+
+  @override
+  String get answerYes => 'Yes';
+
+  @override
+  String get answerNo => 'No';
+
+  @override
+  String get warnNoHeadphones =>
+      'Without headphones the call\'s sound reaches your microphone, and the other side\'s words can end up in your translation. Put headphones on, or use push-to-talk.';
+
+  @override
+  String get warnNoMeetingApp => 'No meeting app chosen: the other side\'s speech is not captioned or translated.';
+
+  @override
+  String get moreSettingsTitle => 'More settings';
+
+  @override
+  String get moreSettingsSubtitle => 'Translation model';
+
+  @override
+  String errorCode(String code) {
+    return 'Code: $code';
+  }
 }

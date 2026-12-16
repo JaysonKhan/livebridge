@@ -125,7 +125,7 @@ void main() {
         ..setMode(SessionMode.incoming)
         ..setMic('bt-mic')
         ..setHeadphones('spk');
-      notifier.toggleSource(100, true);
+      notifier.selectSource(100);
       await tester.pump();
       expect(find.text(en.warnBluetoothMicWindows), findsOneWidget);
       expect(find.text(en.warnHeadphonesNotSystemOutput(_speakers.name, _airPods.name)), findsOneWidget);
