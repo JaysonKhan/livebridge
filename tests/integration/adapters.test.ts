@@ -395,17 +395,15 @@ test("Gapi: a failed, throttled or timed-out upload is retried once, then report
   assert.equal(failing.events.disconnects[0]!.code, "no_runner_for_options");
   assert.deepEqual(failing.events.committed, []);
 
-  for (const first of [{ status: 429, body: '{"error":"rate_limited"}' }, { hang: true }] as GapiAnswer[]) {
-    const mock = await gapi({ answers: [first, "Salom"] });
-    const { stt, events } = gapiAdapter(mock.base, undefined, { timeoutMs: 200 });
-    await stt.open();
-    stt.sendAudio(speech(500));
-    stt.commit();
-    await until(() => events.committed.length === 1, "the retried answer");
-    assert.deepEqual(events.committed, ["Salom"]);
-    assert.deepEqual(events.disconnects, []);
-    assert.equal(mock.requests.length, 2);
-  }
+  const throttled = await gapi({ answers: [{ status: 429, body: '{"error":"rate_limited"}' }, "Salom"] });
+  const retried = gapiAdapter(throttled.base);
+  await retried.stt.open();
+  retried.stt.sendAudio(speech(500));
+  retried.stt.commit();
+  await until(() => retried.events.committed.length === 1, "the retried answer");
+  assert.deepEqual(retried.events.committed, ["Salom"]);
+  assert.deepEqual(retried.events.disconnects, []);
+  assert.equal(throttled.requests.length, 2);
 
   const gone = await gapi();
   await gone.close();
@@ -416,6 +414,30 @@ test("Gapi: a failed, throttled or timed-out upload is retried once, then report
   await until(() => unreachable.events.disconnects.length === 1, "the network disconnect");
   assert.equal(unreachable.events.disconnects[0]!.code, "network");
   assert.equal(unreachable.events.disconnects[0]!.permanent, false);
+});
+
+test("Gapi: a timed-out upload is not sent again (Gapi may still answer and charge it); a longer turn is given longer", async () => {
+  // Allowed: timeoutMs plus a quarter of the turn's length — 200 + 125 ms for half a second, 200 + 500 ms for two.
+  const slow = await gapi({ answers: [{ text: "qisqa", delayMs: 600 }] });
+  const short = gapiAdapter(slow.base, undefined, { timeoutMs: 200 });
+  await short.stt.open();
+  short.stt.sendAudio(speech(500));
+  short.stt.commit();
+  await until(() => short.events.disconnects.length === 1, "the timeout");
+  await sleep(700);
+  assert.equal(short.events.disconnects[0]!.code, "timeout");
+  assert.equal(short.events.disconnects[0]!.permanent, false);
+  assert.equal(slow.requests.length, 1, "a timed-out upload was sent again");
+  assert.deepEqual(short.events.committed, []);
+
+  const slowLong = await gapi({ answers: [{ text: "uzunroq gap", delayMs: 600 }] });
+  const long = gapiAdapter(slowLong.base, undefined, { timeoutMs: 200 });
+  await long.stt.open();
+  long.stt.sendAudio(speech(2000));
+  long.stt.commit();
+  await until(() => long.events.committed.length === 1, "the slow answer to a longer turn");
+  assert.deepEqual(long.events.committed, ["uzunroq gap"]);
+  assert.deepEqual(long.events.disconnects, []);
 });
 
 test("Gapi: audio beyond 2 minutes in one turn is dropped and counted; the turn is still answered", async () => {
@@ -1059,6 +1081,39 @@ test("end to end on the real adapters (mock servers): with uzbek_stt gapi an Uzb
   const log = logLines.join("\n");
   assert.ok(!log.includes(MOCK_GAPI_KEY), "log leaked the Gapi key");
   assert.ok(!log.includes("Salom"), "log leaked a transcript");
+});
+
+test("end to end on the real adapters (mock servers): when Gapi refuses (an empty balance), the direction goes on with the default speech-to-text and says so once", async () => {
+  const mockGapi = await gapi({ answers: [{ status: 429, body: '{"error":"insufficient_balance","hint":"0"}' }] });
+  const { el, client, logLines } = await realStack(
+    { transcripts: ["Salom, ishlar qalay?"] },
+    { "gemini-3.5-flash-lite": { pieces: ["Hello, how are you?"] } },
+    { GAPI_API_KEY: MOCK_GAPI_KEY, GAPI_BASE_URL: mockGapi.base },
+  );
+  await client.configure({ uzbek_stt: "gapi" });
+  client.send({ v: 1, type: "capture.start", direction: "out", generation: 1 });
+  client.sendAudio("out", 1, speech(500));
+  client.send({ v: 1, type: "turn.commit", direction: "out" });
+  const notice = await client.message("error", (m) => m.code === "gapi_unavailable");
+  assert.deepEqual([notice.direction, notice.fatal], ["out", false]);
+  // The out direction reopens at once on the realtime provider, still under push-to-talk.
+  await until(
+    () => el.stt.queries.some((q) => `${q.get("language_code")}/${q.get("commit_strategy")}` === "uz/manual"),
+    "the default speech-to-text for the out direction",
+  );
+  await client.waitFor(
+    (c) => c.messages.filter((m) => m.type === "session.ready" && m.directions.out.ready).length >= 2,
+    "the out direction ready again",
+  );
+  // The same hold-to-talk capture goes on: its frames continue the sequence.
+  client.sendAudio("out", 1, speech(500), 25);
+  client.send({ v: 1, type: "turn.commit", direction: "out" });
+  assert.equal((await client.message("caption.final", (m) => m.direction === "out")).text, "Salom, ishlar qalay?");
+  assert.equal((await client.message("translation.final", (m) => m.direction === "out")).text, "Hello, how are you?");
+  assert.equal(mockGapi.requests.length, 1, "a turn after the refusal went to Gapi");
+  const errors = client.messages.filter((m) => m.type === "error").map((m) => m.code);
+  assert.deepEqual(errors, ["gapi_unavailable"], "the direction was reported lost or reconnecting");
+  assert.ok(logLines.join("\n").includes('"event":"stt.gapi_off"'), "the switch is not in the log");
 });
 
 test("own keys on the real adapters (mock servers): speech-to-text, translation, synthesis and the key's voice list use the caller's keys, never the gateway's", async () => {

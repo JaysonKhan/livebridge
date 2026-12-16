@@ -15,7 +15,7 @@ import { ProviderError, type SttOptions, type StreamingSTT } from "./types.ts";
 export interface GapiSttConfig {
   apiKey: string;
   baseUrl: string;
-  /** Per upload attempt; 15 s by default (a pipeline drops a replaced session's answers after 15 s anyway). */
+  /** Per upload attempt, plus a quarter of the turn's length (Gapi took 5.2 s for 60 s of speech); 15 s by default. */
   timeoutMs?: number;
   /** An answered turn could not be deleted at Gapi. `code` is Gapi's error code or the HTTP status, never content. */
   onDeleteFailed?: (code: string) => void;
@@ -187,17 +187,22 @@ export class GapiTurnSTT implements StreamingSTT {
     }
   }
 
-  /** One retry for a failure that may pass (throttling, a server error, the network); none for a refusal. */
+  /**
+   * One retry for a failure that may pass (throttling, a server error, the network); none for a refusal, and none after
+   * a timeout: Gapi may still answer and charge that upload, and its job could not be deleted.
+   */
   private async transcribe(turn: Turn, pcm: Buffer): Promise<string> {
     const boundary = `livebridge${randomBytes(12).toString("hex")}`;
     const body = multipart(boundary, wavFromPcm(pcm), this.vocabulary);
+    const timeoutMs = (this.config.timeoutMs ?? DEFAULT_TIMEOUT_MS) + Math.round((pcm.byteLength / BYTES_PER_SECOND) * 250);
     let error: ProviderError | null = null;
     for (let attempt = 0; attempt < 2 && !turn.dropped; attempt++) {
       let reply: Reply;
       try {
-        reply = await this.send("POST", "/v1/transcribe", body, `multipart/form-data; boundary=${boundary}`);
+        reply = await this.send("POST", "/v1/transcribe", body, `multipart/form-data; boundary=${boundary}`, timeoutMs);
       } catch (cause) {
         error = transportError(cause);
+        if (error.code === "timeout") break;
         continue;
       }
       if (reply.status === 200) {
@@ -226,7 +231,13 @@ export class GapiTurnSTT implements StreamingSTT {
     );
   }
 
-  private send(method: string, path: string, body?: Buffer, contentType?: string): Promise<Reply> {
+  private send(
+    method: string,
+    path: string,
+    body?: Buffer,
+    contentType?: string,
+    timeoutMs = this.config.timeoutMs ?? DEFAULT_TIMEOUT_MS,
+  ): Promise<Reply> {
     const url = new URL(path, this.config.baseUrl);
     const secure = url.protocol === "https:";
     const headers: Record<string, string | number> = { authorization: `Bearer ${this.config.apiKey}` };
@@ -239,7 +250,7 @@ export class GapiTurnSTT implements StreamingSTT {
         method,
         headers,
         agent: secure ? agents.https : agents.http,
-        signal: AbortSignal.timeout(this.config.timeoutMs ?? DEFAULT_TIMEOUT_MS),
+        signal: AbortSignal.timeout(timeoutMs),
       };
       const request = secure ? https.request(url, options) : http.request(url, options);
       request.on("error", reject);

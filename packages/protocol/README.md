@@ -101,7 +101,10 @@ uploads the turn's audio when it is committed, so there is no `caption.partial` 
 after the upload is answered. Automatic turns, other languages and a `turn.mode` switch to automatic keep the default
 provider. The gateway lists `"stt.gapi"` (`FEATURE_STT_GAPI`) in `session.ready.features` only when it can do this
 (it has a Gapi key and the session is not an own-keys one); otherwise, and on an older gateway, the field is ignored.
-Each turn is deleted at Gapi once it is answered. Keyterms of at most 4 words reach Gapi as its vocabulary.
+Each turn is deleted from Gapi's API once it is answered (Gapi itself keeps the recording and text for its usual
+retention). Keyterms of at most 4 words reach Gapi as its vocabulary. When Gapi fails a turn (a refused token, an
+empty balance, an outage, no answer in time), that turn is lost, the direction sends a non-fatal `gapi_unavailable`
+error once and goes on with the default provider for the rest of the session.
 
 Gateway → client: `session.ready`, `caption.partial`, `caption.final`, `translation.delta`, `translation.final`,
 `turn.skipped`, `metrics`, `error`, `account.balance`, `pong`.
@@ -151,7 +154,8 @@ Exact fields: the zod schema `clientMessage` and the `ServerMessage` type in `sr
 
 `bad_message`, `bad_frame`, `bad_state`, `unauthorized`, `session_limit`, `session_expired`, `capture_overflow`,
 `synthesis_congested`, `translation_failed`, `translation_rejected`, `tts_failed`, `voice_not_found`,
-`provider_unavailable`, `balance_exhausted`, `billing_unavailable`, `idle_timeout`, `session_replaced`.
+`provider_unavailable`, `gapi_unavailable`, `balance_exhausted`, `billing_unavailable`, `idle_timeout`,
+`session_replaced`.
 `fatal: true` means the gateway closes the socket after the message.
 
 Always fatal:

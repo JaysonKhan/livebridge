@@ -147,6 +147,8 @@ export type ErrorCode =
   | "tts_failed"
   | "voice_not_found"
   | "provider_unavailable"
+  // Non-fatal: Gapi failed a turn, so the direction's Uzbek hold-to-talk turns go to the default provider from now on.
+  | "gapi_unavailable"
   | "balance_exhausted"
   | "billing_unavailable"
   | "idle_timeout"

@@ -108,6 +108,8 @@ export class DirectionPipeline {
   private reconnectTimer: NodeJS.Timeout | null = null;
   private closed = false;
   private fallbackAnnounced = false;
+  /** Gapi failed a turn: the session's Uzbek hold-to-talk turns go to the default provider from then on. */
+  private gapiOff = false;
   /** The strategy speech-to-text opens with, reconnects included; `turn.mode` changes it. */
   private commitStrategy: CommitStrategy;
   /**
@@ -294,7 +296,10 @@ export class DirectionPipeline {
     const { factory, config, uzbekStt } = this.deps;
     // Gapi answers whole uploaded turns, so it takes only turns the client ends itself; a `turn.mode` swap therefore
     // moves the direction between Gapi and the realtime session.
-    const gapi = uzbekStt === "gapi" && config.source_lang === "uz" && commit === "manual" ? factory.gapiStt : undefined;
+    const gapi =
+      uzbekStt === "gapi" && !this.gapiOff && config.source_lang === "uz" && commit === "manual"
+        ? factory.gapiStt
+        : undefined;
     const session = (gapi ?? factory.stt).call(factory, {
       language: config.source_lang,
       commit,
@@ -303,6 +308,7 @@ export class DirectionPipeline {
         onPartial: (text) => this.onPartial(session, text),
         onCommitted: (text) => this.onCommitted(session, text),
         onDisconnected: (error) => {
+          if (gapi) return this.gapiDown(session, error);
           if (this.stt === session) this.providerDown(error, 0);
           // A replaced session that drops owes nothing more.
           else this.dropRetired(session);
@@ -385,6 +391,28 @@ export class DirectionPipeline {
     clearTimeout(retired.timer);
     this.retiring.delete(session);
     session.close();
+  }
+
+  /**
+   * Gapi failed a turn (refused, out of balance, down, too slow): that turn is lost, and the direction goes on at once
+   * with the default provider the gateway has anyway, instead of ending or retrying Gapi on every turn. Said once.
+   */
+  private gapiDown(session: StreamingSTT, error: unknown) {
+    if (this.closed) return;
+    if (!this.gapiOff) {
+      this.gapiOff = true;
+      const code = error instanceof ProviderError ? error.code : "unknown";
+      this.deps.log.warn("stt.gapi_off", { direction: this.deps.direction, code });
+      this.error(
+        "gapi_unavailable",
+        `Gapi failed a turn (${code}); this direction uses the default speech-to-text from now on`,
+      );
+    }
+    if (this.stt !== session) return this.dropRetired(session);
+    this.stt.close();
+    this.stt = null;
+    this.setReady(false);
+    void this.connect(0);
   }
 
   private providerDown(error: unknown, attempt: number) {
