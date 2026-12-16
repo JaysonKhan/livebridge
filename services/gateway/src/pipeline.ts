@@ -35,6 +35,8 @@ export interface PipelineDeps {
   /** Voice the client chose for this direction; absent = the gateway's configured voice. */
   voiceId?: string;
   glossary: { source: string; target: string }[];
+  /** Words speech-to-text listens for (`session.configure` `keyterms`). */
+  keyterms: readonly string[];
   /** Shared by both directions of a session; absent = our own speech coming back is not filtered. */
   echo?: EchoGuard;
   log: Logger;
@@ -290,6 +292,7 @@ export class DirectionPipeline {
     const session = this.deps.factory.stt({
       language: this.deps.config.source_lang,
       commit,
+      keyterms: this.deps.keyterms,
       events: {
         onPartial: (text) => this.onPartial(session, text),
         onCommitted: (text) => this.onCommitted(session, text),

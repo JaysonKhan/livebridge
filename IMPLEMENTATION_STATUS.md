@@ -1,6 +1,6 @@
 # LiveBridge AI — implementation status
 
-**Updated:** 2026-12-15 (development moved to a Windows PC, see Environment; release 1.2.2: review fixes for sign-in refresh, billing and session slots; 1.2.1: problem reports, hold / automatic switch) · **Spec:** `livebridge_ai_claude_implementation.md` v1.0
+**Updated:** 2026-12-16 (Names and terms field, loudspeaker warning, not released yet; development moved to a Windows PC, see Environment; release 1.2.2: review fixes for sign-in refresh, billing and session slots; 1.2.1: problem reports, hold / automatic switch) · **Spec:** `livebridge_ai_claude_implementation.md` v1.0
 
 ## Where it stands
 
@@ -77,11 +77,12 @@ the balance fell (19 021 → 18 652 units); Top up opened the checkout page; sig
 
 The table below is the M0 snapshot, taken on the Mac. From 2026-12-01 the work is done on a Windows 11 PC; there:
 
-| Check | On the Windows PC (2026-12-15) |
+| Check | On the Windows PC (2026-12-16) |
 |---|---|
-| `npm run typecheck`, `npm test` (Node 26) | clean; 227 passed |
-| `flutter analyze`, `flutter test` (Flutter 3.47.0) | no issues; 549 passed |
-| C++ core tests, the Windows build | in CI only: no C++ compiler, CMake or Windows SDK is installed on this PC |
+| `npm run typecheck`, `npm test` (Node 26) | clean; 232 passed |
+| `flutter analyze`, `flutter test` (Flutter 3.47.0) | no issues; 572 passed |
+| C++ core tests | under WSL (Ubuntu, g++): `tests/run.sh -Werror`, 2 770 checks, 0 failed |
+| The Windows build | in CI only: no MSVC, CMake or Windows SDK is installed on this PC |
 | `swift test`, `lbaudio`, the macOS build and DMG | not possible without a Mac, and no macOS CI job yet (issue #23). The next macOS release needs a Mac and the release signing identity (`docs/deployment.md`) |
 
 | Item | Finding |
@@ -214,7 +215,8 @@ Facts taken from Microsoft's documentation for the audio layer (2026-11-25):
 |---|---|---|
 | Speech tested | Almost all test speech is synthesized. First real sample (owner, in the app, 2026-11-25): "Bir, bir, bir, meni eshityapsanmi?" was heard as "Ber, ber, ber, …" and translated "Give, give, give, do you hear me?", 1189 ms end to end | Real Uzbek (accent, dialect, speed, code-switching) is unmeasured; short isolated words are a known weak spot |
 | Translation latency | p50 626 ms first text vs the 150–500 ms stage target; Google availability swung during the session | End-to-end p50 has little margin under 1.5 s; a bad provider hour will exceed it |
-| Technical terms | "BLoC" recognised as "Blog"/"Block" | Needs a keyterm list (the provider supports it, at extra cost); not implemented |
+| Technical terms | "BLoC" recognised as "Blog"/"Block"; in a real call (2026-12-16) "Google Meet" came out as "hukumat" | Since 2026-12-16 the app has a **Names and terms** field (Language and mode): both directions' speech-to-text get the terms as keyterms (the provider charges extra per hour while a session has them) and translations keep them as written. Whether it fixes real speech is unmeasured: clean synthetic speech already heard "Google Meet" right without it. An Uzbek direction leaves out terms written in Cyrillic, which turned a whole Uzbek transcript Cyrillic |
+| Loudspeakers in a two-way call | The microphone hears the other side and the translation; in the 2026-12-16 call this put words the owner did not say into his direction | Windows warns when the headphones choice reports itself as loudspeakers in two-way mode. A laptop's combined jack can report loudspeakers with wired headphones plugged in, so the warning says to ignore it then. macOS does not report the form factor and shows no warning |
 | Network | ~2 of 45 ElevenLabs handshakes failed from this network | A turn can lose its audio (caption still shown); a server-side gateway should be steadier — unmeasured |
 | Tap permission | A silent tap gives no error from Core Audio | App shows a flat source meter, not an explicit "permission missing" message |
 | Original audio | Meeting app keeps playing to the headphones | Original and translation are heard together |
@@ -228,7 +230,7 @@ Facts taken from Microsoft's documentation for the audio layer (2026-11-25):
 | Ban rules | If the server bans on HTTP errors in a shared access log | Gateway `429`/`401` could count toward a ban — check before going live (`docs/deployment.md`) |
 | Soak | 60 minutes on fake providers only | Long-call behaviour on real providers (cost, session limits) unproven |
 | Docker | Image never built | Compose file untested |
-| Not built | Glossary/keyterm UI, source-language auto-detect, caption overlay, budget warning, translated-only monitoring | Roadmap |
+| Not built | Glossary UI (a term and its own translation), source-language auto-detect, caption overlay, budget warning, translated-only monitoring | Roadmap |
 | Added 2026-11-25 at the owner's request | Opt-in sharing of the numbers-only log and a feedback form, sent to a collector on the owner's site (`docs/telemetry-api.md`) — **the collector is built locally in another repository and is not deployed yet, so uploads currently fail and are retried**; interface in uz / ru / tr / en; on-demand conversation export; local numbers-only analytics log with per-turn ratings; meeting-source list filtered to apps; echo hold in automatic turn modes | These change the original "no export, no analytics" stance: both are explicit or content-free (`docs/privacy.md`). Translations of the interface text have not been reviewed by native speakers |
 
 ## Next commands, in order

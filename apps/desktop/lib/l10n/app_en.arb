@@ -95,6 +95,20 @@
   "blockBidirectionalNeedsVirtualWindows": "Bidirectional speech needs a virtual microphone (VB-CABLE), which is not installed.",
   "blockIncomingNeedsSource": "Incoming audio needs at least one meeting source.",
   "blockSameLanguages": "Choose two different languages.",
+  "blockKeytermsTooMany": "Too many names and terms: at most {count}, each up to {length} characters, {total} characters in all.",
+  "@blockKeytermsTooMany": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "length": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "blockEnterGateway": "Enter the gateway address: press Change beside the connection.",
   "blockEnterToken": "Enter the access token: press Change beside the connection.",
   "blockEnterKeys": "Enter your ElevenLabs and Gemini keys: press Change beside the connection, then open \"I have my own API keys\".",
@@ -107,6 +121,14 @@
         "type": "String"
       },
       "output": {
+        "type": "String"
+      }
+    }
+  },
+  "warnSpeakersBidirectional": "\"{headphones}\" is a loudspeaker: the microphone hears the other side and the translation, so words you did not say can get translated. Use headphones. If headphones are plugged into this output, ignore this.",
+  "@warnSpeakersBidirectional": {
+    "placeholders": {
+      "headphones": {
         "type": "String"
       }
     }
@@ -202,6 +224,8 @@
   "gatewayUrl": "Gateway URL",
   "accessToken": "Access token",
   "translationModelOptional": "Translation model (optional)",
+  "keytermsLabel": "Names and terms (optional)",
+  "keytermsHint": "Google Meet, Zoom, names — comma-separated",
   "testDevicesTitle": "Test your devices",
   "testDevicesUnavailable": "Not available while a session is running",
   "testDevicesSubtitle": "Level meters, test tones, permission",

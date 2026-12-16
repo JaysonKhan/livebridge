@@ -944,6 +944,50 @@ function scriptedFactory() {
   return { sessions, control, factory };
 }
 
+test("keyterms reach both speech-to-text sessions, and every translation keeps them as written", async () => {
+  const heard: [string, readonly string[] | undefined][] = [];
+  const glossaries: { source: string; target: string }[][] = [];
+  const inner = createFakeProviders({
+    delayMs: 2,
+    translate: (req) => (glossaries.push(req.glossary), `(${req.source}→${req.target}) ${req.text}`),
+  });
+  const factory: ProviderFactory = {
+    ...inner,
+    stt: (options) => (heard.push([options.language, options.keyterms]), inner.stt(options)),
+  };
+  const { base } = await start({ factory });
+  const client = await TestClient.connect(base);
+  await client.configure({ keyterms: ["Google Meet", "Zoom"], glossary: [{ source: "ilova", target: "app" }] });
+  assert.deepEqual(heard, [
+    ["uz", ["Google Meet", "Zoom"]],
+    ["en", ["Google Meet", "Zoom"]],
+  ]);
+  await pushToTalk(client, 1);
+  await client.waitFor((c) => c.messages.some((m) => m.type === "translation.final"), "translation");
+  assert.deepEqual(glossaries[0], [
+    { source: "ilova", target: "app" },
+    { source: "Google Meet", target: "Google Meet" },
+    { source: "Zoom", target: "Zoom" },
+  ]);
+});
+
+test("without keyterms speech-to-text gets none and the glossary is the client's own", async () => {
+  const heard: (readonly string[] | undefined)[] = [];
+  const glossaries: { source: string; target: string }[][] = [];
+  const inner = createFakeProviders({
+    delayMs: 2,
+    translate: (req) => (glossaries.push(req.glossary), `(${req.source}→${req.target}) ${req.text}`),
+  });
+  const factory: ProviderFactory = { ...inner, stt: (options) => (heard.push(options.keyterms), inner.stt(options)) };
+  const { base } = await start({ factory });
+  const client = await TestClient.connect(base);
+  await client.configure();
+  assert.deepEqual(heard, [[], []]);
+  await pushToTalk(client, 1);
+  await client.waitFor((c) => c.messages.some((m) => m.type === "translation.final"), "translation");
+  assert.deepEqual(glossaries[0], []);
+});
+
 test("session.ready lists the optional messages this gateway accepts", async () => {
   const { base } = await start();
   const client = await TestClient.connect(base);

@@ -10,7 +10,7 @@ All arguments and results are standard-codec maps/lists. A failed call throws `P
 
 | Method | Arguments | Result |
 |---|---|---|
-| `listDevices` | — | `List<Map>`: `uid` String, `name` String, `inputChannels` int, `outputChannels` int, `sampleRate` double, `transport` String (`builtin`, `usb`, `bluetooth`, `virtual`, `aggregate`, `other`; Windows reports `virtual` (by name), `bluetooth` or `usb` (from the driver the endpoint's topology connector leads to), else `other`), `isDefaultInput` bool, `isDefaultOutput` bool |
+| `listDevices` | — | `List<Map>`: `uid` String, `name` String, `inputChannels` int, `outputChannels` int, `sampleRate` double, `transport` String (`builtin`, `usb`, `bluetooth`, `virtual`, `aggregate`, `other`; Windows reports `virtual` (by name), `bluetooth` or `usb` (from the driver the endpoint's topology connector leads to), else `other`), `isDefaultInput` bool, `isDefaultOutput` bool, `formFactor` String (`speakers`, `headphones` (headphones or a headset) or `other`; Windows reads the endpoint's form factor, macOS does not report it — absent = `other`) |
 | `listAudioProcesses` | — | `List<Map>`: `pid` int, `bundleId` String (the bundle identifier on macOS and the lowercase executable filename on Windows), `name` String, `isPlaying` bool — processes that currently own an audio object |
 | `loadSettings` | — | `Map` of everything saved so far (missing keys absent): the `start` config keys plus the preference keys below. The secret items (see "Secret items") come from the Keychain / Credential Manager under the keys `accessToken`, `accountRefreshToken`, `elevenlabsApiKey` and `geminiApiKey` — each only when present — the rest from UserDefaults / the settings file |
 | `saveSettings` | any subset of the `start` config keys and preference keys | — (the given keys are **merged** into what is stored; a `null` value removes a key — for a secret item this deletes it, an absent key leaves it untouched; if a secret cannot be written the call fails with `settings_failed`) |
@@ -56,6 +56,7 @@ All arguments and results are standard-codec maps/lists. A failed call throws `P
 | `translationModel` | String? | must be allowed by the gateway |
 | `outVoiceId` | String? | voice of the owner's translated speech; absent = the gateway's configured voice |
 | `inVoiceId` | String? | voice of the remote participant's translated speech; absent = the gateway's configured voice |
+| `keyterms` | List<String> | names and terms said in the call, already trimmed and within the protocol's limits (50 terms of up to 50 characters, 1000 in all); sent as `session.configure` `keyterms` when not empty; anything in the list that is not a string is dropped; saved by a Start like the route |
 
 On the first connection of a session every refusal is fatal: the session ends with the gateway's code as an `error`
 event (`fatal: true`), `session_limit`, `rate_limited`, `gateway_error` and `gateway_unreachable` (no answer) included.

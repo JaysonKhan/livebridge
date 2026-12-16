@@ -121,6 +121,7 @@ class AudioDevice {
     this.transport = 'other',
     this.isDefaultInput = false,
     this.isDefaultOutput = false,
+    this.formFactor = 'other',
   });
 
   factory AudioDevice.fromMap(Map<Object?, Object?> m) => AudioDevice(
@@ -132,6 +133,7 @@ class AudioDevice {
     transport: m['transport'] as String? ?? 'other',
     isDefaultInput: m['isDefaultInput'] as bool? ?? false,
     isDefaultOutput: m['isDefaultOutput'] as bool? ?? false,
+    formFactor: m['formFactor'] as String? ?? 'other',
   );
 
   final String uid;
@@ -142,6 +144,13 @@ class AudioDevice {
   final String transport;
   final bool isDefaultInput;
   final bool isDefaultOutput;
+
+  /// What the output is built as, when the host knows: `speakers`, `headphones` or `other` (Windows reports it; a host
+  /// that does not says `other`).
+  final String formFactor;
+
+  /// Loudspeakers: what they play reaches the microphone.
+  bool get isSpeakers => formFactor == 'speakers';
 
   /// One end of a virtual audio cable: whatever is played into it comes out as a microphone. BlackHole on macOS is
   /// one device with both sides; VB-CABLE on Windows is two: "CABLE Input" (played into) and "CABLE Output" (recorded).
@@ -251,6 +260,7 @@ class StartConfig {
     required this.translationModel,
     this.outVoiceId,
     this.inVoiceId,
+    this.keyterms = const [],
     this.connection = ConnectionMode.gateway,
     this.elevenlabsApiKey,
     this.geminiApiKey,
@@ -275,6 +285,9 @@ class StartConfig {
   /// The voice chosen for the owner's translated speech and for the other participant's; null = the gateway's own.
   final String? outVoiceId;
   final String? inVoiceId;
+
+  /// Names and terms said in the call, which speech recognition should expect and translation keep as written.
+  final List<String> keyterms;
 
   final ConnectionMode connection;
 
@@ -303,6 +316,7 @@ class StartConfig {
     translationModel: translationModel,
     outVoiceId: outVoiceId,
     inVoiceId: inVoiceId,
+    keyterms: keyterms,
     connection: connection,
     elevenlabsApiKey: elevenlabsApiKey,
     geminiApiKey: geminiApiKey,
@@ -323,6 +337,7 @@ class StartConfig {
     'translationModel': translationModel,
     'outVoiceId': outVoiceId,
     'inVoiceId': inVoiceId,
+    'keyterms': keyterms,
     'connection': connection.wire,
     'elevenlabsApiKey': elevenlabsApiKey,
     'geminiApiKey': geminiApiKey,

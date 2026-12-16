@@ -32,6 +32,21 @@ const glossaryEntry = z.object({
   target: z.string().min(1).max(80),
 });
 
+/**
+ * Bounds of `keyterms`. Realtime speech-to-text closes the session on more than 100 terms or more than 1000 characters
+ * in all (observed 2026-12-16); these stay inside that, and the term count matches the glossary's.
+ */
+export const MAX_KEYTERMS = 50;
+export const MAX_KEYTERM_LENGTH = 50;
+export const MAX_KEYTERMS_TOTAL_LENGTH = 1000;
+const keyterms = z
+  .array(z.string().trim().min(1).max(MAX_KEYTERM_LENGTH))
+  .max(MAX_KEYTERMS)
+  .refine(
+    (terms) => terms.reduce((sum, term) => sum + term.length, 0) <= MAX_KEYTERMS_TOTAL_LENGTH,
+    `keyterms may hold at most ${MAX_KEYTERMS_TOTAL_LENGTH} characters in all`,
+  );
+
 export const clientMessage = z.discriminatedUnion("type", [
   z.object({
     v,
@@ -45,6 +60,11 @@ export const clientMessage = z.discriminatedUnion("type", [
     /** Must be one of the gateway's allowed models; omitted = gateway default. */
     translation_model: z.string().max(80).optional(),
     glossary: z.array(glossaryEntry).max(50).optional(),
+    /**
+     * Words said in this call that speech-to-text should expect — names, products (`Google Meet`). Both directions
+     * listen for them, and translations keep them as written.
+     */
+    keyterms: keyterms.optional(),
     /** Synthesized voice per direction; an omitted one = the gateway's configured voice for that direction. */
     voices: z.object({ out: voiceId.optional(), in: voiceId.optional() }).optional(),
   }),

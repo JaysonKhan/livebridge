@@ -276,6 +276,15 @@ final class EngineConfigTests: XCTestCase {
         XCTAssertNil(try Engine.configureMessage(for: config())["voices"])
     }
 
+    func testKeytermsAreKeptAsStringsAndTravelWithTheConfigureMessage() throws {
+        let terms = try config(["keyterms": ["Google Meet", 7, "", "Zoom"]])
+        XCTAssertEqual(terms.keyterms, ["Google Meet", "Zoom"])
+        XCTAssertEqual(Engine.configureMessage(for: terms)["keyterms"] as? [String], ["Google Meet", "Zoom"])
+        XCTAssertEqual(try config(["keyterms": "Google Meet"]).keyterms, [])
+        XCTAssertNil(try Engine.configureMessage(for: config())["keyterms"])
+        XCTAssertNil(try Engine.configureMessage(for: config(["keyterms": [String]()]))["keyterms"])
+    }
+
     func testTheConfigureMessageDescribesBothDirections() throws {
         let message = try Engine.configureMessage(for: config(["myLang": "de", "targetLang": "fr", "translationModel": "fast-1", "sourcePids": [Int]()]))
         XCTAssertEqual(message["type"] as? String, "session.configure")

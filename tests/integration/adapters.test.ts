@@ -48,6 +48,7 @@ function sttAdapter(
   commit: "manual" | "vad" = "manual",
   apiKey = MOCK_API_KEY,
   language: Lang = "uz",
+  keyterms?: string[],
 ) {
   const events = {
     partials: [] as string[],
@@ -59,6 +60,7 @@ function sttAdapter(
     {
       language,
       commit,
+      keyterms,
       events: {
         onPartial: (t) => events.partials.push(t),
         onCommitted: (t) => events.committed.push(t),
@@ -124,6 +126,22 @@ test("STT: the language code is sent as given, except the two the provider only 
   assert.deepEqual(
     mock.stt.queries.map((q) => q.get("language_code")),
     ["tr", "yue", "ful", "lin"],
+  );
+});
+
+test("STT: each keyterm is its own query parameter; an Uzbek session leaves out the Cyrillic ones", async () => {
+  const mock = await eleven();
+  const terms = ["Google Meet", "Zoom", "Джахонгир"];
+  for (const language of ["uz", "ru"] as const) {
+    const { stt } = sttAdapter(mock.base, "manual", MOCK_API_KEY, language, terms);
+    await stt.open();
+    stt.close();
+  }
+  const { stt } = sttAdapter(mock.base);
+  await stt.open();
+  assert.deepEqual(
+    mock.stt.queries.map((q) => q.getAll("keyterms")),
+    [["Google Meet", "Zoom"], ["Google Meet", "Zoom", "Джахонгир"], []],
   );
 });
 

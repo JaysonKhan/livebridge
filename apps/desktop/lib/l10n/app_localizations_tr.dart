@@ -187,6 +187,11 @@ class AppLocalizationsTr extends AppLocalizations {
   String get blockSameLanguages => 'İki farklı dil seçin.';
 
   @override
+  String blockKeytermsTooMany(int count, int length, int total) {
+    return 'Çok fazla ad ve terim var: en fazla $count tane, her biri en fazla $length karakter, toplamda en fazla $total karakter.';
+  }
+
+  @override
   String get blockEnterGateway => 'Gateway adresini girin: bağlantının yanındaki \"Değiştir\" düğmesine basın.';
 
   @override
@@ -206,6 +211,11 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String warnHeadphonesNotSystemOutput(String headphones, String output) {
     return 'Çeviri \"$headphones\" cihazında çalacak, sistem ise sesi \"$output\" cihazına gönderiyor. Mikrofonun yanındaki hoparlörler yankı yapar.';
+  }
+
+  @override
+  String warnSpeakersBidirectional(String headphones) {
+    return '\"$headphones\" bir hoparlör: mikrofon karşı tarafı ve çeviriyi duyar, bu yüzden söylemediğiniz sözler de çevrilebilir. Kulaklık kullanın. Kulaklık bu çıkışa takılıysa bunu dikkate almayın.';
   }
 
   @override
@@ -351,6 +361,12 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get translationModelOptional => 'Çeviri modeli (isteğe bağlı)';
+
+  @override
+  String get keytermsLabel => 'Adlar ve terimler (isteğe bağlı)';
+
+  @override
+  String get keytermsHint => 'Google Meet, Zoom, adlar — virgülle ayırın';
 
   @override
   String get testDevicesTitle => 'Cihazlarınızı test edin';

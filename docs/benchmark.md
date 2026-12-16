@@ -170,8 +170,9 @@ What an automatic comparison shows (not a WER, synthetic speech only): recognise
 normalisation in 48/60 Uzbek, 21/30 English and 18/30 Russian turns. The differences are number formatting
 ("4,500" for "four thousand five hundred"), sentence splitting, loanwords written in Latin ("backend", "pipeline")
 and one real error: **"BLoC" is heard as "Blog"/"Block"** in all three languages (the translator restored "BLoC"
-in most turns). A keyterm list would address that; it is not implemented. Six Uzbek turns used a fixture file that
-had been cut short during the first run (see below) and are not recognition errors.
+in most turns). A keyterm list would address that (added 2026-12-16 as the app's Names and terms field; not
+re-measured). Six Uzbek turns used a fixture file that had been cut short during the first run (see below) and are
+not recognition errors.
 
 ## Defects found by measuring, and fixed
 

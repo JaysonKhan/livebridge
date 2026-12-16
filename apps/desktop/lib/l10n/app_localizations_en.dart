@@ -185,6 +185,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get blockSameLanguages => 'Choose two different languages.';
 
   @override
+  String blockKeytermsTooMany(int count, int length, int total) {
+    return 'Too many names and terms: at most $count, each up to $length characters, $total characters in all.';
+  }
+
+  @override
   String get blockEnterGateway => 'Enter the gateway address: press Change beside the connection.';
 
   @override
@@ -204,6 +209,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String warnHeadphonesNotSystemOutput(String headphones, String output) {
     return 'The translation will play on \"$headphones\", but the system sends sound to \"$output\". Speakers next to the microphone cause echo.';
+  }
+
+  @override
+  String warnSpeakersBidirectional(String headphones) {
+    return '\"$headphones\" is a loudspeaker: the microphone hears the other side and the translation, so words you did not say can get translated. Use headphones. If headphones are plugged into this output, ignore this.';
   }
 
   @override
@@ -347,6 +357,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get translationModelOptional => 'Translation model (optional)';
+
+  @override
+  String get keytermsLabel => 'Names and terms (optional)';
+
+  @override
+  String get keytermsHint => 'Google Meet, Zoom, names — comma-separated';
 
   @override
   String get testDevicesTitle => 'Test your devices';

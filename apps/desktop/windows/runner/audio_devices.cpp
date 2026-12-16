@@ -37,6 +37,8 @@ struct Device {
   bool is_virtual = false;
   // `virtual`, `bluetooth`, `usb` or `other` (docs/bridge-contract.md `transport`).
   std::string transport = "other";
+  // `speakers`, `headphones` or `other` (docs/bridge-contract.md `formFactor`).
+  std::string form_factor = "other";
   bool is_default_input = false;
   bool is_default_output = false;
 };
@@ -113,6 +115,12 @@ bool Describe(IMMDevice* device, Device& out) {
     }
     // Frees the string; there is nothing to do about a failure.
     ::PropVariantClear(&value);
+    PROPVARIANT form;
+    PropVariantInit(&form);
+    if (SUCCEEDED(properties->GetValue(PKEY_AudioEndpoint_FormFactor, &form)) && form.vt == VT_UI4) {
+      out.form_factor = livebridge::FormFactorName(form.ulVal);
+    }
+    ::PropVariantClear(&form);
   }
   if (out.name.empty()) out.name = out.uid;
   out.is_virtual = LooksVirtual(out.name);
@@ -218,6 +226,7 @@ Json ListForBridge() {
     map.emplace_back("outputChannels", device.output_channels);
     map.emplace_back("sampleRate", device.sample_rate);
     map.emplace_back("transport", device.transport);
+    map.emplace_back("formFactor", device.form_factor);
     map.emplace_back("isDefaultInput", device.is_default_input);
     map.emplace_back("isDefaultOutput", device.is_default_output);
     list.push_back(Json(std::move(map)));

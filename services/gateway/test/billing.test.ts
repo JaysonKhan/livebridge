@@ -111,6 +111,7 @@ test("pipeline: only audio that speech-to-text accepted is counted, never droppe
     factory: { ...createFakeProviders(), stt: () => stt },
     translationModel: "fake-model",
     glossary: [],
+    keyterms: [],
     log: silentLogger,
     emit: () => {},
     sendAudio: () => 0,

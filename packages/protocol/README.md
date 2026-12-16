@@ -88,6 +88,13 @@ Voices: `session.configure` may carry `voices: { out?, in? }` — the provider v
 with. An id must match `VOICE_ID_PATTERN` (`^[A-Za-z0-9]{10,40}$`), otherwise the message is refused as
 `bad_message`. An omitted direction, or no `voices` at all, uses the voice the gateway is configured with.
 
+Keyterms: `session.configure` may carry `keyterms` — words said in the call that speech-to-text should expect (names,
+products such as `Google Meet`). At most `MAX_KEYTERMS` (50) terms of 1–50 characters after trimming, 1000 characters
+in all; anything else refuses the message as `bad_message`. Both directions' speech-to-text listen for them (an Uzbek
+direction leaves out the terms written in Cyrillic: one turned a whole Uzbek transcript Cyrillic), and every
+translation keeps them as written (they join `glossary` with the term as its own translation). The provider charges
+extra for keyterms while a session has them.
+
 Gateway → client: `session.ready`, `caption.partial`, `caption.final`, `translation.delta`, `translation.final`,
 `turn.skipped`, `metrics`, `error`, `account.balance`, `pong`.
 

@@ -38,6 +38,16 @@ const PERMANENT = new Set([
 ]);
 const SILENCE_CHUNK = Buffer.alloc(CHUNK_BYTES).toString("base64");
 
+/**
+ * The terms a session listens for, each sent as its own `keyterms` parameter: a JSON array in one parameter is taken
+ * as a single term (observed 2026-12-16). Uzbek is written in Latin and in Cyrillic, and a Cyrillic term turned a
+ * whole Uzbek transcript into Cyrillic (observed the same day); such a term cannot match the Latin transcript anyway,
+ * so Uzbek sessions leave it out.
+ */
+function keytermsFor(language: Lang, terms: readonly string[]): readonly string[] {
+  return language === "uz" ? terms.filter((term) => !/\p{Script=Cyrillic}/u.test(term)) : terms;
+}
+
 export class ElevenLabsRealtimeSTT implements StreamingSTT {
   private readonly config: ElevenLabsSttConfig;
   private readonly options: SttOptions;
@@ -76,6 +86,8 @@ export class ElevenLabsRealtimeSTT implements StreamingSTT {
       STT_LANGUAGE_CODE[this.options.language] ?? this.options.language,
     );
     url.searchParams.set("commit_strategy", this.options.commit);
+    for (const term of keytermsFor(this.options.language, this.options.keyterms ?? []))
+      url.searchParams.append("keyterms", term);
     if (this.options.commit !== "manual") {
       url.searchParams.set(
         "vad_silence_threshold_secs",

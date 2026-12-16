@@ -27,6 +27,8 @@ export interface SttEvents {
 export interface SttOptions {
   language: Lang;
   commit: CommitStrategy;
+  /** Words to listen for (names, products); absent or empty = none. */
+  keyterms?: readonly string[];
   events: SttEvents;
 }
 

@@ -10,4 +10,9 @@ namespace livebridge {
 /// or `other`; an empty or unknown id is `other`.
 std::string TransportFromConnectorId(const std::string& connector_id);
 
+/// Windows: what an endpoint is built as (`formFactor` in docs/bridge-contract.md), from its
+/// PKEY_AudioEndpoint_FormFactor (an EndpointFormFactor value): `speakers`, `headphones` (headphones or a headset) or
+/// `other`.
+std::string FormFactorName(unsigned form_factor);
+
 }  // namespace livebridge
