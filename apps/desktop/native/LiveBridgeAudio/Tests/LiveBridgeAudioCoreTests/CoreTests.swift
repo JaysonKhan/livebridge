@@ -285,6 +285,18 @@ final class EngineConfigTests: XCTestCase {
         XCTAssertNil(try Engine.configureMessage(for: config(["keyterms": [String]()]))["keyterms"])
     }
 
+    func testGapiIsAskedForOnlyWhenChosenWithUzbekAsMyLanguage() throws {
+        let asked = { (extra: [String: Any]) -> String? in
+            try Engine.configureMessage(for: self.config(extra))["uzbek_stt"] as? String
+        }
+        XCTAssertEqual(try asked(["uzStt": "gapi"]), "gapi")
+        XCTAssertNil(try asked(["uzStt": "gapi", "myLang": "ru", "targetLang": "en"]))
+        XCTAssertNil(try asked([:]))
+        XCTAssertNil(try asked(["uzStt": "elevenlabs"]))
+        XCTAssertNil(try asked(["uzStt": 7]))
+        XCTAssertNil(try config(["uzStt": "whisper"]).uzStt)
+    }
+
     func testTheConfigureMessageDescribesBothDirections() throws {
         let message = try Engine.configureMessage(for: config(["myLang": "de", "targetLang": "fr", "translationModel": "fast-1", "sourcePids": [Int]()]))
         XCTAssertEqual(message["type"] as? String, "session.configure")

@@ -167,6 +167,9 @@ struct EngineConfig {
   /// Names and terms said in the call: speech-to-text listens for them and translations keep them as written. Empty:
   /// none.
   std::vector<std::string> keyterms;
+  /// "gapi": Gapi recognises the Uzbek hold-to-talk turns (sent only while my language is Uzbek). Empty: the
+  /// gateway's default speech-to-text.
+  std::string uz_stt;
 
   /// False when a required key is missing or has a wrong value; `out` is then left as it was.
   static bool parse(const Json& settings, EngineConfig& out);
@@ -313,6 +316,8 @@ class Engine {
   bool incoming_audio_muted_ = false;
   bool bypass_ = false;
   bool mock_ = false;
+  /// This session has said that its gateway cannot use Gapi; it is said once, not on every `session.ready`.
+  bool gapi_unsupported_said_ = false;
   std::optional<std::string> status_message_;
   int reconnect_attempt_ = 0;
   std::uint64_t reconnect_at_us_ = 0;

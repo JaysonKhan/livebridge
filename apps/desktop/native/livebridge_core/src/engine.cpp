@@ -53,6 +53,9 @@ bool is_voice_id(const std::string& id) {
   });
 }
 
+/// Gapi is asked for only while my language is Uzbek: the choice stays saved when the language changes.
+bool asks_for_gapi(const EngineConfig& config) { return config.uz_stt == "gapi" && config.my_lang == "uz"; }
+
 bool is_http_url(const std::string& url) {
   if (std::any_of(url.begin(), url.end(), [](char c) { return static_cast<unsigned char>(c) <= 0x20; })) return false;
   for (const std::string_view scheme : {std::string_view("http://"), std::string_view("https://")})
@@ -178,6 +181,8 @@ bool EngineConfig::parse(const Json& settings, EngineConfig& out) {
     for (const Json& term : terms->as_array())
       if (term.is_string() && !term.as_string().empty()) config.keyterms.push_back(term.as_string());
   }
+  // Anything but "gapi" is the default, never a reason to refuse the start.
+  if (const std::string* stt = string_member(settings, "uzStt"); stt && *stt == "gapi") config.uz_stt = *stt;
   out = std::move(config);
   return true;
 }
@@ -322,6 +327,7 @@ void Engine::start_session(EngineConfig config) {
   phase_ = Phase::connecting;
   status_message_.reset();
   reconnect_attempt_ = 0;
+  gapi_unsupported_said_ = false;
   last_source_watch_us_ = host_.now_us();
   emit_state();
   connect();
@@ -646,6 +652,7 @@ void Engine::on_transport_open() {
     Json::Array terms(config.keyterms.begin(), config.keyterms.end());
     configure.emplace_back("keyterms", Json(std::move(terms)));
   }
+  if (asks_for_gapi(config)) configure.emplace_back("uzbek_stt", "gapi");
   host_.send_text(Json(std::move(configure)).dump());
   gateway_out_commit_ = config.out_commit;
 }
@@ -709,6 +716,14 @@ void Engine::received(const Json& message) {
     open_hands_free_capture_if_needed();
     phase_ = in_capture_started_ || out_capture_open_ ? Phase::active : Phase::ready;
     emit_state();
+    // An older gateway, or one without a Gapi key, ignores `uzbek_stt`: the session runs on, and the app says so.
+    if (asks_for_gapi(*config_) && !gapi_unsupported_said_ &&
+        std::find(gateway_features_.begin(), gateway_features_.end(), "stt.gapi") == gateway_features_.end()) {
+      gapi_unsupported_said_ = true;
+      emit_error("gapi_unsupported",
+                 "This gateway cannot use Gapi; Uzbek speech is recognised by the default provider in this session",
+                 false, "out");
+    }
     return;
   }
 

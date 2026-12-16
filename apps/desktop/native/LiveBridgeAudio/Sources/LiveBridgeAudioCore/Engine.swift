@@ -34,6 +34,9 @@ public struct EngineConfig: Sendable {
     public var inVoiceId: String?
     /// Names and terms said in the call: speech-to-text listens for them and translations keep them as written.
     public var keyterms: [String] = []
+    /// "gapi": Gapi recognises the Uzbek hold-to-talk turns (asked for only while my language is Uzbek). Nil: the
+    /// gateway's default speech-to-text.
+    public var uzStt: String?
     /// Linear gain applied to everything this session plays. Diagnostics use a tiny value for inaudible runs.
     public var outputGain: Float = 1
     /// Diagnostics only: feed a generated tone instead of opening the microphone.
@@ -75,7 +78,12 @@ public struct EngineConfig: Sendable {
         inVoiceId = (dictionary["inVoiceId"] as? String).flatMap { Self.isVoiceId($0) ? $0 : nil }
         // Only the strings; the app has already trimmed them and kept them within the gateway's limits.
         keyterms = ((dictionary["keyterms"] as? [Any]) ?? []).compactMap { $0 as? String }.filter { !$0.isEmpty }
+        // Anything but "gapi" is the default, never a reason to refuse the start.
+        uzStt = (dictionary["uzStt"] as? String) == "gapi" ? "gapi" : nil
     }
+
+    /// Gapi is asked for only while my language is Uzbek: the choice stays saved when the language changes.
+    var asksForGapi: Bool { uzStt == "gapi" && myLang == "uz" }
 
     /// The shape of a provider voice id (`VOICE_ID_PATTERN` in packages/protocol): 10 to 40 ASCII letters and digits.
     private static func isVoiceId(_ id: String) -> Bool {
@@ -136,6 +144,8 @@ public final class Engine: @unchecked Sendable {
     private var incomingAudioMuted = false
     private var bypass = false
     private var mock = false
+    /// This session has said that its gateway cannot use Gapi; it is said once, not on every `session.ready`.
+    private var gapiUnsupportedSaid = false
     private var statusMessage: String?
     private var reconnectAttempt = 0
     /// When push-to-talk was last released, until the turn it produced becomes audible (end-to-end latency probe).
@@ -315,6 +325,7 @@ public final class Engine: @unchecked Sendable {
         phase = .connecting
         statusMessage = nil
         reconnectAttempt = 0
+        gapiUnsupportedSaid = false
         startMeterTimer()
         startSessionTimers()
         emitState()
@@ -431,6 +442,7 @@ public final class Engine: @unchecked Sendable {
         if let voice = config.inVoiceId { voices["in"] = voice }
         if !voices.isEmpty { configure["voices"] = voices }
         if !config.keyterms.isEmpty { configure["keyterms"] = config.keyterms }
+        if config.asksForGapi { configure["uzbek_stt"] = "gapi" }
         return configure
     }
 
@@ -747,6 +759,14 @@ public final class Engine: @unchecked Sendable {
             openHandsFreeCaptureIfNeeded()
             phase = inCaptureStarted || outCaptureOpen ? .active : .ready
             emitState()
+            // An older gateway, or one without a Gapi key, ignores `uzbek_stt`: the session runs on, and the app says so.
+            if config?.asksForGapi == true, !gapiUnsupportedSaid, gatewayFeatures?.contains("stt.gapi") != true {
+                gapiUnsupportedSaid = true
+                emit([
+                    "type": "error", "code": "gapi_unsupported", "direction": "out", "fatal": false,
+                    "message": "This gateway cannot use Gapi; Uzbek speech is recognised by the default provider in this session",
+                ])
+            }
         case "account.balance":
             if let units = message["balance_units"] as? Int { emit(["type": "balance", "balanceUnits": units]) }
         case "caption.partial", "caption.final", "translation.delta", "translation.final":

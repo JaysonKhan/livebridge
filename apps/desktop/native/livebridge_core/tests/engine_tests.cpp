@@ -1184,6 +1184,82 @@ static void test_a_gateway_that_cannot_switch_keeps_the_mode() {
   }
 }
 
+/// Gapi recognises Uzbek hold-to-talk turns when the settings choose it and my language is Uzbek.
+static void test_uzbek_speech_by_gapi() {
+  const auto configure_with = [](const Json& map) {
+    Session s;
+    CHECK(s.engine.start(map));
+    s.engine.on_transport_open();
+    return s.host.sent.empty() ? Json() : s.host.sent[0];
+  };
+  {  // chosen, with Uzbek as my language: session.configure asks for it
+    Json map = settings("bidirectional", "manual");
+    map.set("uzStt", "gapi");
+    CHECK(str(configure_with(map), "uzbek_stt") == "gapi");
+  }
+  {  // chosen, but my language is another: nothing is asked for
+    Json map = settings("bidirectional", "manual");
+    map.set("uzStt", "gapi");
+    map.set("myLang", "ru");
+    CHECK(!has(configure_with(map), "uzbek_stt"));
+  }
+  // Absent, the default, or a value it does not know: nothing is asked for, and the start still succeeds.
+  for (const Json& value : {Json(), Json("elevenlabs"), Json("whisper"), Json(7)}) {
+    Json map = settings("bidirectional", "manual");
+    if (!value.is_null()) map.set("uzStt", value);
+    const Json sent = configure_with(map);
+    CHECK(str(sent, "type") == "session.configure" && !has(sent, "uzbek_stt"));
+  }
+
+  static const char* const kNoGapi =
+      R"({"type":"error","code":"gapi_unsupported","direction":"out","fatal":false,"message":)"
+      R"("This gateway cannot use Gapi; Uzbek speech is recognised by the default provider in this session"})";
+  const auto gapi_errors = [](const Session& s) {
+    std::vector<Json> found;
+    for (const Json& event : s.events)
+      if (str(event, "type") == "error" && str(event, "code") == "gapi_unsupported") found.push_back(event);
+    return found;
+  };
+  {  // a gateway that cannot use Gapi says so once, and the session goes on
+    Session s;
+    Json map = settings("bidirectional", "manual");
+    map.set("uzStt", "gapi");
+    CHECK(s.engine.start(map));
+    s.engine.on_transport_open();
+    s.forget();
+    s.ready_with(kSwitchable);
+    s.ready_with(kSwitchable);  // announced again: a direction's state changed
+    const std::vector<Json> errors = gapi_errors(s);
+    CHECK(errors.size() == 1 && same(errors[0], kNoGapi));
+    CHECK(str(s.events.back(), "type") == "state" && str(s.events.back(), "state") == "active");
+  }
+  {  // a gateway that can: no error
+    Session s;
+    Json map = settings("bidirectional", "manual");
+    map.set("uzStt", "gapi");
+    CHECK(s.engine.start(map));
+    s.engine.on_transport_open();
+    s.ready_with(R"(["turn.mode","stt.gapi"])");
+    CHECK(gapi_errors(s).empty());
+    CHECK(str(s.events.back(), "state") == "active");
+  }
+  {  // not chosen, or my language is not Uzbek: a gateway without it is no news
+    Session plain;
+    CHECK(plain.engine.start(settings("bidirectional", "manual")));
+    plain.engine.on_transport_open();
+    plain.ready_with(kSwitchable);
+    CHECK(gapi_errors(plain).empty());
+    Session russian;
+    Json map = settings("bidirectional", "manual");
+    map.set("uzStt", "gapi");
+    map.set("myLang", "ru");
+    CHECK(russian.engine.start(map));
+    russian.engine.on_transport_open();
+    russian.ready_with(kSwitchable);
+    CHECK(gapi_errors(russian).empty());
+  }
+}
+
 static void test_the_new_mode_survives_a_reconnect() {
   Session s;
   s.go(settings("captions", "manual", false), kSwitchable);
@@ -2126,6 +2202,7 @@ int main() {
   test_a_switch_that_changes_nothing();
   test_a_switch_before_the_gateway_is_ready();
   test_a_gateway_that_cannot_switch_keeps_the_mode();
+  test_uzbek_speech_by_gapi();
   test_the_new_mode_survives_a_reconnect();
   test_gateway_messages_become_bridge_events();
   test_account_balance_becomes_a_balance_event();
