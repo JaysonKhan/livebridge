@@ -1252,7 +1252,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get stepStatusTodo => 'Needs your attention';
 
   @override
-  String get meetingAppNone => 'None — only my speech is translated';
+  String get meetingAppNone => 'None';
 
   @override
   String get meetingAppHowTo => 'In Zoom or Google Meet, choose:';
@@ -1296,4 +1296,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String errorCode(String code) {
     return 'Code: $code';
   }
+
+  @override
+  String get meetingAppNoneDesc => 'Only my speech is translated';
 }

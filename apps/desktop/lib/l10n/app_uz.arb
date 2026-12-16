@@ -387,7 +387,7 @@
   "stepStatusReady": "Tayyor",
   "stepStatusWarning": "Tayyor, izohni ko'ring",
   "stepStatusTodo": "E'tiboringiz kerak",
-  "meetingAppNone": "Hech qaysi — faqat mening gapim tarjima qilinadi",
+  "meetingAppNone": "Hech qaysi",
   "meetingAppHowTo": "Zoom yoki Google Meet sozlamasida tanlang:",
   "meetingAppMic": "Mikrofon: {name}",
   "meetingAppSpeaker": "Dinamik: {name}",
@@ -399,5 +399,6 @@
   "warnNoMeetingApp": "Uchrashuv ilovasi tanlanmagan: suhbatdoshning gapi subtitr ham, tarjima ham qilinmaydi.",
   "moreSettingsTitle": "Qo'shimcha sozlamalar",
   "moreSettingsSubtitle": "Tarjima modeli",
-  "errorCode": "Kod: {code}"
+  "errorCode": "Kod: {code}",
+  "meetingAppNoneDesc": "Faqat mening gapim tarjima qilinadi"
 }

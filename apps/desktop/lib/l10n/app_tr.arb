@@ -387,7 +387,7 @@
   "stepStatusReady": "Hazır",
   "stepStatusWarning": "Hazır, nota bakın",
   "stepStatusTodo": "İlginizi bekliyor",
-  "meetingAppNone": "Hiçbiri — yalnızca benim konuşmam çevrilir",
+  "meetingAppNone": "Hiçbiri",
   "meetingAppHowTo": "Zoom veya Google Meet ayarlarında seçin:",
   "meetingAppMic": "Mikrofon: {name}",
   "meetingAppSpeaker": "Hoparlör: {name}",
@@ -399,5 +399,6 @@
   "warnNoMeetingApp": "Toplantı uygulaması seçilmedi: karşı tarafın konuşması altyazıya ve çeviriye alınmaz.",
   "moreSettingsTitle": "Diğer ayarlar",
   "moreSettingsSubtitle": "Çeviri modeli",
-  "errorCode": "Kod: {code}"
+  "errorCode": "Kod: {code}",
+  "meetingAppNoneDesc": "Yalnızca benim konuşmam çevrilir"
 }

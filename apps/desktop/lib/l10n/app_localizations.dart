@@ -2335,7 +2335,7 @@ abstract class AppLocalizations {
   /// No description provided for @meetingAppNone.
   ///
   /// In en, this message translates to:
-  /// **'None — only my speech is translated'**
+  /// **'None'**
   String get meetingAppNone;
 
   /// No description provided for @meetingAppHowTo.
@@ -2409,6 +2409,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Code: {code}'**
   String errorCode(String code);
+
+  /// No description provided for @meetingAppNoneDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Only my speech is translated'**
+  String get meetingAppNoneDesc;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

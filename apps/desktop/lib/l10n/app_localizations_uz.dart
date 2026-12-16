@@ -1259,7 +1259,7 @@ class AppLocalizationsUz extends AppLocalizations {
   String get stepStatusTodo => 'E\'tiboringiz kerak';
 
   @override
-  String get meetingAppNone => 'Hech qaysi — faqat mening gapim tarjima qilinadi';
+  String get meetingAppNone => 'Hech qaysi';
 
   @override
   String get meetingAppHowTo => 'Zoom yoki Google Meet sozlamasida tanlang:';
@@ -1305,4 +1305,7 @@ class AppLocalizationsUz extends AppLocalizations {
   String errorCode(String code) {
     return 'Kod: $code';
   }
+
+  @override
+  String get meetingAppNoneDesc => 'Faqat mening gapim tarjima qilinadi';
 }

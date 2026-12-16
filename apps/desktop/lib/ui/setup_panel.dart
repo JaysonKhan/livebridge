@@ -448,7 +448,13 @@ class _MeetingAppStep extends ConsumerWidget {
                 [if (shared(p)) l.processPid(p.pid), if (p.isPlaying) l.processPlaying].join(' · ').nullIfEmpty,
                 key: Key('meeting-app-${p.pid}'),
               ),
-            ChoiceOption(null, l.meetingAppNone, null, key: const Key('meeting-app-none')),
+            ChoiceOption(
+              null,
+              l.meetingAppNone,
+              // Incoming audio is nothing but the meeting app: without one it does not start at all.
+              s.mode == SessionMode.incoming ? null : l.meetingAppNoneDesc,
+              key: const Key('meeting-app-none'),
+            ),
           ],
           value: chosen?.pid,
           onChanged: notifier.selectSource,

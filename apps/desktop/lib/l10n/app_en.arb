@@ -735,7 +735,7 @@
   "stepStatusReady": "Ready",
   "stepStatusWarning": "Ready, check the note",
   "stepStatusTodo": "Needs your attention",
-  "meetingAppNone": "None — only my speech is translated",
+  "meetingAppNone": "None",
   "meetingAppHowTo": "In Zoom or Google Meet, choose:",
   "meetingAppMic": "Microphone: {name}",
   "@meetingAppMic": {
@@ -768,5 +768,6 @@
         "type": "String"
       }
     }
-  }
+  },
+  "meetingAppNoneDesc": "Only my speech is translated"
 }

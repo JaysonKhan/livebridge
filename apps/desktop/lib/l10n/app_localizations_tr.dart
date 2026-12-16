@@ -1258,7 +1258,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get stepStatusTodo => 'İlginizi bekliyor';
 
   @override
-  String get meetingAppNone => 'Hiçbiri — yalnızca benim konuşmam çevrilir';
+  String get meetingAppNone => 'Hiçbiri';
 
   @override
   String get meetingAppHowTo => 'Zoom veya Google Meet ayarlarında seçin:';
@@ -1304,4 +1304,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String errorCode(String code) {
     return 'Kod: $code';
   }
+
+  @override
+  String get meetingAppNoneDesc => 'Yalnızca benim konuşmam çevrilir';
 }

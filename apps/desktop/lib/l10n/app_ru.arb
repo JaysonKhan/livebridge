@@ -387,7 +387,7 @@
   "stepStatusReady": "Готово",
   "stepStatusWarning": "Готово, проверьте примечание",
   "stepStatusTodo": "Требует внимания",
-  "meetingAppNone": "Нет — переводится только моя речь",
+  "meetingAppNone": "Без приложения",
   "meetingAppHowTo": "В Zoom или Google Meet выберите:",
   "meetingAppMic": "Микрофон: {name}",
   "meetingAppSpeaker": "Динамик: {name}",
@@ -399,5 +399,6 @@
   "warnNoMeetingApp": "Приложение встречи не выбрано: речь собеседника не попадёт ни в субтитры, ни в перевод.",
   "moreSettingsTitle": "Дополнительные настройки",
   "moreSettingsSubtitle": "Модель перевода",
-  "errorCode": "Код: {code}"
+  "errorCode": "Код: {code}",
+  "meetingAppNoneDesc": "Переводится только моя речь"
 }
