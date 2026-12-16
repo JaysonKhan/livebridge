@@ -1,6 +1,6 @@
 # LiveBridge AI — implementation status
 
-**Updated:** 2026-12-16 (Names and terms field, loudspeaker warning, not released yet; development moved to a Windows PC, see Environment; release 1.2.2: review fixes for sign-in refresh, billing and session slots; 1.2.1: problem reports, hold / automatic switch) · **Spec:** `livebridge_ai_claude_implementation.md` v1.0
+**Updated:** 2026-12-16 (release 1.2.3, Windows only — macOS stays on 1.2.2 until a Mac is available: Names and terms field, loudspeaker warning, VB-CABLE and device-error fixes; gateway deployed with them; development moved to a Windows PC, see Environment; release 1.2.2: review fixes for sign-in refresh, billing and session slots; 1.2.1: problem reports, hold / automatic switch) · **Spec:** `livebridge_ai_claude_implementation.md` v1.0
 
 ## Where it stands
 
