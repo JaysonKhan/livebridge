@@ -75,6 +75,9 @@ ElevenLabs Voice Library'da ochiq qilgan. Kutubxona ovozlari uchun pullik Eleven
 rad etsa, ovozni Voice Library'dan «My Voices»ga qo'shing va u yerda ko'rsatilgan ID'ni yozing. O'z klon ovozingizni
 ishlatmoqchi bo'lsangiz, shu ikki qatorga uning ID'sini qo'ying yoki ovozni ilovaning o'zida tanlang (2-bo'lim,
 «Ovozlar»). Suhbatdoshning ovozi hech qachon klonlanmaydi.
+Ixtiyoriy: `GAPI_API_KEY` — Gapi tokeni (console.gapi.uz, «API tokens»). Bo'lsa, ilovada «O'zbekcha nutqni tanish:
+Gapi» tanlangan sessiyalarda o'zbekcha «Bosib turib gapirish» gaplarini Gapi taniydi; har gap javobdan so'ng Gapi'dan
+o'chiriladi. Bo'sh bo'lsa — hammasi ElevenLabs'da.
 Kalitsiz sinab ko'rish: `.env` da `PROVIDER_MODE=fake` (soxta matn va signal ovozi — tarjima emas).
 
 Serverga joylash: `docs/deployment.md`.

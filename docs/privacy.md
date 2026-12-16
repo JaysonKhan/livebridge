@@ -4,12 +4,12 @@
 
 | Data | Where it goes | Kept? |
 |---|---|---|
-| Your microphone audio | Leaves your computer only while push-to-talk is held (or an automatic turn mode is on) during a session you started. Computer → your gateway → ElevenLabs speech-to-text. | Not stored by LiveBridge. |
+| Your microphone audio | Leaves your computer only while push-to-talk is held (or an automatic turn mode is on) during a session you started. Computer → your gateway → ElevenLabs speech-to-text. With **Uzbek speech recognition: Gapi** chosen (my language Uzbek, push-to-talk, not with your own keys), each push-to-talk turn goes instead from the gateway to Gapi as one uploaded recording. | Not stored by LiveBridge. The gateway deletes each turn at Gapi as soon as it is answered (see below). |
 | Meeting app audio (the other participant) | Only the processes you selected, only during a session. Computer → gateway → ElevenLabs speech-to-text. | Not stored by LiveBridge. |
 | Transcripts and translations | Gateway → Gemini (translation) → ElevenLabs (speech synthesis) → back to the computer. Shown as captions. | In RAM only; gone when the session or app closes. The last 4 turns per direction are sent with each translation request as context. |
 | Gateway access token | macOS login Keychain; on Windows the Credential Manager. | Until you change it. |
 | Device choices, language, mode, gateway URL, interface language, the chosen voices (id and name) | macOS UserDefaults; on Windows `%APPDATA%\LiveBridge\settings.json`. | Until changed. No content. |
-| **Names and terms** you type in Language and mode (e.g. `Google Meet`, people's names) | Saved with the settings above when a session starts. Sent with each session to your gateway, which passes them to ElevenLabs speech-to-text and to Gemini with every translation request. The diagnostic log counts them, never names them. | Until you change the field. |
+| **Names and terms** you type in Language and mode (e.g. `Google Meet`, people's names) | Saved with the settings above when a session starts. Sent with each session to your gateway, which passes them to ElevenLabs speech-to-text and to Gemini with every translation request — and, with Gapi chosen, with every uploaded turn to Gapi. The diagnostic log counts them, never names them. | Until you change the field. |
 | Voice list and samples | The list of your ElevenLabs account's voices: gateway → ElevenLabs → the app, each time a voice picker is opened and at no other time. A sample you play is downloaded by the app straight from the provider's public sample storage. | The gateway keeps the list in memory for 10 minutes. Nothing is stored on disk. |
 | **Conversation export** (text of both speakers) | Only when you press **Export conversation** and choose where to save. A Markdown file on your disk. | Until you delete the file. |
 | **Analytics log** (numbers only) | `~/Library/Application Support/LiveBridge/analytics.jsonl` on a Mac, `%APPDATA%\LiveBridge\analytics.jsonl` on Windows. Shared with the developer unless you switch sharing off (next row). | Until you press **Clear log** (capped at 20 MB plus one previous file). |
@@ -121,6 +121,13 @@ LiveBridge storing nothing does not mean the providers store nothing.
 - **Google Gemini:** requests are sent with `store: false` so prompts are not kept in AI Studio logs on projects
   where storing is the default. Paid-tier content is not used for training per Google's terms; abuse-monitoring
   retention still applies. Zero retention is not claimed.
+- **Gapi** (optional, Uzbek push-to-talk turns only, see above): Gapi keeps results for 30 days unless they are
+  deleted. The gateway deletes every turn (`DELETE /v1/jobs/{id}`) right after its text arrives — also a turn that
+  was cancelled while it was being uploaded. Per Gapi's documentation a deletion hides the job from the API, while
+  the recording and its transcript still live out Gapi's usual retention on their side; the charge stays in the
+  account's history. A turn whose upload timed out cannot be deleted (its id never arrived) and stays until that
+  retention ends; a failed deletion is logged by code only. Every paid extra (speaker separation, personal-data
+  detection, summaries, emotions) is switched off per request. Gapi is never used for a session with your own keys.
 
 Translation runs on one provider at a time. The fallback model is the same provider under the same terms; using it
 is shown in the UI and logged. Audio is never fanned out to several providers.
