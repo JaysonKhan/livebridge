@@ -8,6 +8,7 @@ import type {
 } from "../../packages/protocol/src/index.ts";
 import { ElevenLabsRealtimeSTT } from "../../services/gateway/src/providers/elevenlabs-stt.ts";
 import { ElevenLabsDialogueTTS } from "../../services/gateway/src/providers/elevenlabs-tts.ts";
+import { GapiTurnSTT } from "../../services/gateway/src/providers/gapi-stt.ts";
 import { listElevenLabsVoices } from "../../services/gateway/src/providers/elevenlabs-voices.ts";
 import { GeminiTranslator } from "../../services/gateway/src/providers/gemini.ts";
 import {
@@ -25,10 +26,13 @@ import {
 } from "./helpers.ts";
 import {
   MOCK_API_KEY,
+  MOCK_GAPI_KEY,
   MOCK_GEMINI_KEY,
   startMockElevenLabs,
+  startMockGapi,
   startMockGemini,
   type ElevenLabsBehaviour,
+  type GapiAnswer,
   type GeminiModelBehaviour,
 } from "./mock-providers.ts";
 
@@ -210,6 +214,233 @@ test("STT: audio captured while disconnected is bounded to ~500 ms and the exces
     mock.stt.chunks.reduce((n, c) => n + c.bytes, 0),
     500 * 32,
   );
+});
+
+// ---------- Speech-to-text by upload: Gapi, for Uzbek hold-to-talk turns ----------
+
+async function gapi(options: Parameters<typeof startMockGapi>[0] = {}) {
+  const mock = await startMockGapi(options);
+  cleanup.push(() => mock.close());
+  return mock;
+}
+
+function gapiAdapter(base: string, keyterms?: string[], extra: { apiKey?: string; timeoutMs?: number } = {}) {
+  const events = {
+    partials: [] as string[],
+    committed: [] as string[],
+    disconnects: [] as ProviderError[],
+    deleteFailures: [] as string[],
+  };
+  const stt = new GapiTurnSTT(
+    {
+      apiKey: extra.apiKey ?? MOCK_GAPI_KEY,
+      baseUrl: base,
+      timeoutMs: extra.timeoutMs,
+      onDeleteFailed: (code) => events.deleteFailures.push(code),
+    },
+    {
+      language: "uz",
+      commit: "manual",
+      keyterms,
+      events: {
+        onPartial: (t) => events.partials.push(t),
+        onCommitted: (t) => events.committed.push(t),
+        onDisconnected: (e) => events.disconnects.push(e),
+      },
+    },
+  );
+  cleanup.push(() => stt.close());
+  return { stt, events };
+}
+
+const GAPI_SETTINGS = {
+  diarization: false,
+  word_timestamps: false,
+  language_detection: false,
+  speaker_roles: false,
+  gender: false,
+  speaker_identification: false,
+  call_outcome: false,
+  pii: false,
+  summary: false,
+  voice_events: false,
+};
+
+test("Gapi: one upload per commit: bearer token, 16 kHz mono WAV, paid extras off, the session's vocabulary; the job is deleted after the answer", async () => {
+  const mock = await gapi({ answers: ["Salom, Google Meet'da gaplashamiz"] });
+  const { stt, events } = gapiAdapter(mock.base, ["Google Meet", "Джахонгир", "bir ikki uch tort besh"]);
+  await stt.open();
+  assert.equal(stt.sendAudio(speech(1000)), 0);
+  stt.commit();
+  await until(() => events.committed.length === 1, "the answer");
+  assert.deepEqual(events.committed, ["Salom, Google Meet'da gaplashamiz"]);
+  assert.equal(mock.requests.length, 1);
+  const { auth, wav, settings, vocabulary } = mock.requests[0]!;
+  assert.equal(auth, `Bearer ${MOCK_GAPI_KEY}`);
+  assert.equal(wav.length, 44 + 32_000);
+  assert.equal(wav.toString("latin1", 0, 4), "RIFF");
+  assert.equal(wav.toString("latin1", 8, 16), "WAVEfmt ");
+  assert.deepEqual(
+    [wav.readUInt16LE(20), wav.readUInt16LE(22), wav.readUInt32LE(24), wav.readUInt16LE(34), wav.readUInt32LE(40)],
+    [1, 1, 16_000, 16, 32_000],
+  );
+  assert.deepEqual(settings, GAPI_SETTINGS);
+  assert.deepEqual(vocabulary, ["Google Meet"]);
+  await until(() => mock.deleted.length === 1, "the job deleted");
+  assert.deepEqual(mock.deleted, ["job-1"]);
+  assert.deepEqual(events.partials, []);
+  assert.deepEqual(events.disconnects, []);
+});
+
+test("Gapi: a session without terms sends an empty vocabulary, so the project's own list is never used", async () => {
+  const mock = await gapi();
+  const { stt, events } = gapiAdapter(mock.base);
+  await stt.open();
+  stt.sendAudio(speech(500));
+  stt.commit();
+  await until(() => events.committed.length === 1, "the answer");
+  assert.deepEqual(mock.requests[0]!.vocabulary, []);
+});
+
+test("Gapi: answers arrive in commit order even when the second upload finishes first", async () => {
+  const mock = await gapi({ answers: [{ text: "birinchi", delayMs: 200 }, "ikkinchi"] });
+  const { stt, events } = gapiAdapter(mock.base);
+  await stt.open();
+  stt.sendAudio(speech(500));
+  stt.commit();
+  stt.sendAudio(speech(600));
+  stt.commit();
+  await until(() => events.committed.length === 2, "both answers");
+  assert.deepEqual(mock.answered, ["ikkinchi", "birinchi"]);
+  assert.deepEqual(events.committed, ["birinchi", "ikkinchi"]);
+  assert.deepEqual(mock.requests.map((r) => r.wav.length), [44 + 16_000, 44 + 19_200]);
+});
+
+test("Gapi: a turn shorter than 0.25 s is answered empty without an upload, in its place in the order", async () => {
+  const mock = await gapi({ answers: [{ text: "uzun gap", delayMs: 100 }] });
+  const { stt, events } = gapiAdapter(mock.base);
+  await stt.open();
+  stt.sendAudio(speech(500));
+  stt.commit();
+  stt.sendAudio(speech(200));
+  stt.commit();
+  stt.commit();
+  await until(() => events.committed.length === 3, "three answers");
+  assert.deepEqual(events.committed, ["uzun gap", "", ""]);
+  assert.equal(mock.requests.length, 1);
+});
+
+test("Gapi: fence() drops audio not committed and answers still in flight; their jobs are still deleted", async () => {
+  const mock = await gapi({ answers: [{ text: "eski", delayMs: 150 }, "yangi"] });
+  const { stt, events } = gapiAdapter(mock.base);
+  await stt.open();
+  stt.sendAudio(speech(500));
+  stt.commit();
+  stt.sendAudio(speech(700));
+  stt.fence();
+  stt.sendAudio(speech(300));
+  stt.commit();
+  await until(() => mock.deleted.length === 2, "both jobs deleted");
+  await sleep(30);
+  assert.deepEqual(events.committed, ["yangi"]);
+  assert.equal(mock.requests[1]!.wav.length, 44 + 9_600);
+});
+
+test("Gapi: after close() nothing is delivered, and a turn still in flight is deleted", async () => {
+  const mock = await gapi({ answers: [{ text: "kech", delayMs: 100 }] });
+  const { stt, events } = gapiAdapter(mock.base);
+  await stt.open();
+  stt.sendAudio(speech(500));
+  stt.commit();
+  stt.close();
+  assert.equal(stt.sendAudio(speech(500)), 0);
+  await until(() => mock.deleted.length === 1, "the job deleted");
+  await sleep(30);
+  assert.deepEqual(events.committed, []);
+  assert.deepEqual(events.disconnects, []);
+  await assert.rejects(stt.open());
+});
+
+test("Gapi: a refused token, a blocked account or an empty balance is permanent and not retried", async () => {
+  const cases: [GapiAnswer, string][] = [
+    [{ status: 401, body: '{"error":"invalid_token","hint":"the token is wrong or revoked"}' }, "invalid_token"],
+    [{ status: 403, body: '{"error":"account_blocked","hint":"write to us"}' }, "account_blocked"],
+    [{ status: 429, body: '{"error":"insufficient_balance","hint":"balance 0.10 g"}' }, "insufficient_balance"],
+    [{ status: 400, body: '{"error":"unknown_setting","hint":"diarisation"}' }, "unknown_setting"],
+  ];
+  for (const [answer, code] of cases) {
+    const mock = await gapi({ answers: [answer] });
+    const { stt, events } = gapiAdapter(mock.base);
+    await stt.open();
+    stt.sendAudio(speech(500));
+    stt.commit();
+    await until(() => events.disconnects.length === 1, `the ${code} disconnect`);
+    await sleep(30);
+    assert.equal(events.disconnects[0]!.code, code);
+    assert.equal(events.disconnects[0]!.permanent, true, code);
+    assert.equal(mock.requests.length, 1, code);
+    assert.deepEqual(events.committed, []);
+  }
+});
+
+test("Gapi: a failed, throttled or timed-out upload is retried once, then reported as a lost connection", async () => {
+  const twice = await gapi({ answers: [{ status: 500 }, { status: 503, body: '{"error":"no_runner_for_options"}' }] });
+  const failing = gapiAdapter(twice.base);
+  await failing.stt.open();
+  failing.stt.sendAudio(speech(500));
+  failing.stt.commit();
+  await until(() => failing.events.disconnects.length === 1, "the disconnect");
+  assert.equal(twice.requests.length, 2);
+  assert.equal(failing.events.disconnects[0]!.permanent, false);
+  assert.equal(failing.events.disconnects[0]!.code, "no_runner_for_options");
+  assert.deepEqual(failing.events.committed, []);
+
+  for (const first of [{ status: 429, body: '{"error":"rate_limited"}' }, { hang: true }] as GapiAnswer[]) {
+    const mock = await gapi({ answers: [first, "Salom"] });
+    const { stt, events } = gapiAdapter(mock.base, undefined, { timeoutMs: 200 });
+    await stt.open();
+    stt.sendAudio(speech(500));
+    stt.commit();
+    await until(() => events.committed.length === 1, "the retried answer");
+    assert.deepEqual(events.committed, ["Salom"]);
+    assert.deepEqual(events.disconnects, []);
+    assert.equal(mock.requests.length, 2);
+  }
+
+  const gone = await gapi();
+  await gone.close();
+  const unreachable = gapiAdapter(gone.base);
+  await unreachable.stt.open();
+  unreachable.stt.sendAudio(speech(500));
+  unreachable.stt.commit();
+  await until(() => unreachable.events.disconnects.length === 1, "the network disconnect");
+  assert.equal(unreachable.events.disconnects[0]!.code, "network");
+  assert.equal(unreachable.events.disconnects[0]!.permanent, false);
+});
+
+test("Gapi: audio beyond 2 minutes in one turn is dropped and counted; the turn is still answered", async () => {
+  const mock = await gapi({ answers: ["uzun gap"] });
+  const { stt, events } = gapiAdapter(mock.base);
+  await stt.open();
+  let dropped = 0;
+  for (let i = 0; i < 121; i++) dropped += stt.sendAudio(speech(1000));
+  assert.equal(dropped, 32_000);
+  stt.commit();
+  await until(() => events.committed.length === 1, "the answer");
+  assert.equal(mock.requests[0]!.wav.length, 44 + 3_840_000);
+  // The cap is per turn: the next one starts empty.
+  assert.equal(stt.sendAudio(speech(1000)), 0);
+});
+
+test("Gapi: a job that cannot be deleted is reported by code only", async () => {
+  const mock = await gapi({ answers: ["Salom"], deleteStatus: 500 });
+  const { stt, events } = gapiAdapter(mock.base);
+  await stt.open();
+  stt.sendAudio(speech(500));
+  stt.commit();
+  await until(() => events.deleteFailures.length === 1, "the delete failure");
+  assert.deepEqual(events.deleteFailures, ["internal"]);
+  assert.deepEqual(events.committed, ["Salom"]);
 });
 
 // ---------- Text-to-speech ----------

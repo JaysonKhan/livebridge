@@ -334,3 +334,74 @@ export async function startMockGemini(
       }),
   };
 }
+
+// ---------- Gapi (speech-to-text by upload, POST /v1/transcribe; docs read 2026-12-16) ----------
+
+export const MOCK_GAPI_KEY = "mock-gapi-key";
+
+/** What one upload gets: text for a 200, or a status with an optional raw body; `hang` never answers. */
+export type GapiAnswer =
+  | string
+  | { text?: string; status?: number; body?: string; delayMs?: number; hang?: boolean };
+
+export async function startMockGapi(options: { answers?: GapiAnswer[]; deleteStatus?: number } = {}) {
+  const answers = [...(options.answers ?? [])];
+  const requests: { auth: string | undefined; settings: unknown; vocabulary: unknown; wav: Buffer }[] = [];
+  /** Texts in the order they were sent back. */
+  const answered: string[] = [];
+  const deleted: string[] = [];
+  let jobs = 0;
+  const server = createServer(async (req, res) => {
+    // Taken when the request arrives, so answers follow the order of the uploads.
+    const answer = req.method === "POST" ? (answers.shift() ?? "mock gapi transcript") : null;
+    const chunks: Buffer[] = [];
+    for await (const chunk of req) chunks.push(chunk as Buffer);
+    const json = { "content-type": "application/json" };
+    if (req.method === "DELETE") {
+      const id = /^\/v1\/jobs\/([^/]+)$/.exec(req.url ?? "")?.[1];
+      if (!id) return void res.writeHead(404, json).end('{"error":"not_found"}');
+      const status = options.deleteStatus ?? 200;
+      if (status === 200) deleted.push(decodeURIComponent(id));
+      return void res.writeHead(status, json).end(status === 200 ? `{"id":"${id}","deleted":true}` : '{"error":"internal"}');
+    }
+    if (req.method !== "POST" || req.url !== "/v1/transcribe")
+      return void res.writeHead(404, json).end('{"error":"not_found"}');
+    const form = await new Response(Buffer.concat(chunks), {
+      headers: { "content-type": req.headers["content-type"] ?? "" },
+    }).formData();
+    const field = (name: string) => {
+      const value = form.get(name);
+      return typeof value === "string" ? JSON.parse(value) : undefined;
+    };
+    const file = form.get("file");
+    requests.push({
+      auth: req.headers.authorization,
+      settings: field("settings"),
+      vocabulary: field("vocabulary"),
+      wav: file instanceof Blob ? Buffer.from(await file.arrayBuffer()) : Buffer.alloc(0),
+    });
+    if (req.headers.authorization !== `Bearer ${MOCK_GAPI_KEY}`)
+      return void res.writeHead(401, json).end('{"error":"invalid_token","hint":"the token is wrong or revoked"}');
+    const spec = typeof answer === "string" ? { text: answer } : answer!;
+    if (spec.hang) return;
+    if (spec.delayMs) await wait(spec.delayMs);
+    if (spec.status && spec.status !== 200)
+      return void res.writeHead(spec.status, json).end(spec.body ?? '{"error":"internal"}');
+    const id = `job-${++jobs}`;
+    answered.push(spec.text ?? "");
+    res
+      .writeHead(200, { ...json, "x-job-id": id })
+      .end(spec.body ?? JSON.stringify({ text: spec.text ?? "", language: { code: "uz" }, segments: [] }));
+  });
+  const base = await listen(server);
+  return {
+    base,
+    requests,
+    answered,
+    deleted,
+    close: async () => {
+      server.closeAllConnections();
+      await new Promise<void>((resolve) => server.close(() => resolve()));
+    },
+  };
+}
