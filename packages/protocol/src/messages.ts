@@ -47,6 +47,9 @@ const keyterms = z
     `keyterms may hold at most ${MAX_KEYTERMS_TOTAL_LENGTH} characters in all`,
   );
 
+/** Listed in `session.ready.features` when the gateway can recognise Uzbek hold-to-talk turns with Gapi. */
+export const FEATURE_STT_GAPI = "stt.gapi";
+
 export const clientMessage = z.discriminatedUnion("type", [
   z.object({
     v,
@@ -65,6 +68,11 @@ export const clientMessage = z.discriminatedUnion("type", [
      * listen for them, and translations keep them as written.
      */
     keyterms: keyterms.optional(),
+    /**
+     * `"gapi"`: hold-to-talk turns of a direction whose source language is Uzbek go to Gapi's speech-to-text, when
+     * the gateway lists `FEATURE_STT_GAPI`. Omitted = the default provider everywhere.
+     */
+    uzbek_stt: z.literal("gapi").optional(),
     /** Synthesized voice per direction; an omitted one = the gateway's configured voice for that direction. */
     voices: z.object({ out: voiceId.optional(), in: voiceId.optional() }).optional(),
   }),

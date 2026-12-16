@@ -95,6 +95,14 @@ direction leaves out the terms written in Cyrillic: one turned a whole Uzbek tra
 translation keeps them as written (they join `glossary` with the term as its own translation). The provider charges
 extra for keyterms while a session has them.
 
+Uzbek speech-to-text: `session.configure` may carry `uzbek_stt: "gapi"` (any other value is `bad_message`). Then
+every hold-to-talk (`manual`) turn of a direction whose `source_lang` is `uz` is transcribed by Gapi: the gateway
+uploads the turn's audio when it is committed, so there is no `caption.partial` for it and its `caption.final` comes
+after the upload is answered. Automatic turns, other languages and a `turn.mode` switch to automatic keep the default
+provider. The gateway lists `"stt.gapi"` (`FEATURE_STT_GAPI`) in `session.ready.features` only when it can do this
+(it has a Gapi key and the session is not an own-keys one); otherwise, and on an older gateway, the field is ignored.
+Each turn is deleted at Gapi once it is answered. Keyterms of at most 4 words reach Gapi as its vocabulary.
+
 Gateway → client: `session.ready`, `caption.partial`, `caption.final`, `translation.delta`, `translation.final`,
 `turn.skipped`, `metrics`, `error`, `account.balance`, `pong`.
 

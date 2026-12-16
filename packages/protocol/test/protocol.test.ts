@@ -10,6 +10,7 @@ import {
   LANGUAGES,
   MAX_KEYTERM_LENGTH,
   MAX_KEYTERMS,
+  FEATURE_STT_GAPI,
   MAX_KEYTERMS_TOTAL_LENGTH,
   MAX_PAYLOAD_BYTES,
   parseClientMessage,
@@ -158,6 +159,17 @@ test("session.configure takes keyterms within what speech-to-text accepts", () =
   // 21 terms of 48 characters stay under the count and length limits but pass 1000 characters in all.
   assert.equal(ok(Array.from({ length: 21 }, (_, i) => term(i, 48))), false);
   assert.equal(MAX_KEYTERMS_TOTAL_LENGTH, 1000);
+});
+
+test('session.configure takes uzbek_stt "gapi" and nothing else', () => {
+  const valid = JSON.parse(configure(outDir, inDir));
+  const parse = (uzbek_stt: unknown) => clientMessage.safeParse({ ...valid, uzbek_stt });
+  const asked = parse("gapi");
+  assert.equal(asked.success && asked.data.type === "session.configure" && asked.data.uzbek_stt, "gapi");
+  for (const bad of ["elevenlabs", "", "Gapi", true, 1]) assert.equal(parse(bad).success, false, String(bad));
+  const absent = clientMessage.safeParse(valid);
+  assert.equal(absent.success && absent.data.type === "session.configure" && "uzbek_stt" in absent.data, false);
+  assert.equal(FEATURE_STT_GAPI, "stt.gapi");
 });
 
 test("the language table matches the shared fixture the app's list is tested against", () => {
