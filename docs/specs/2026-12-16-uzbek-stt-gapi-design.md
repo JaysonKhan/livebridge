@@ -30,7 +30,9 @@ Uzbek speech, in two-way calls too.
 
 - An own-keys session must never use the gateway's Gapi key.
 - The default path (ElevenLabs) must not get slower or change behaviour.
-- No transcript or audio left at Gapi after a turn is answered.
+- No transcript or audio left at Gapi after a turn is answered. *Not fully attainable (found in review, 2026-12-16):
+  Gapi's `DELETE /v1/jobs/{id}` removes a job from its API only; Gapi keeps the recording and text for its usual
+  30-day retention. The docs say so.*
 
 ## Constraints (Gapi documentation read 2026-12-16, https://console.gapi.uz/docs/)
 
@@ -86,6 +88,10 @@ own-keys session or without a key.
   - `fence()` drops buffered audio and every answer still in flight; `close()` aborts uploads;
   - a refused key (401/403) or an empty balance ends the direction like a refused realtime key; a throttled, failed or
     lost upload is retried once, then reported as a lost connection, and the pipeline reconnects as today;
+    *changed in review (2026-12-16): any Gapi failure loses that turn, sends a non-fatal `gapi_unavailable` once and
+    moves the direction to the default provider for the rest of the session, so the operator's Gapi account or an
+    outage never ends a user's translation; a timed-out upload is not retried (Gapi may still answer and charge it),
+    and an upload may take 15 s plus a quarter of the turn's length;*
   - after the answer, the job is deleted (best effort, logged without content);
   - one keep-alive connection is reused between turns.
 

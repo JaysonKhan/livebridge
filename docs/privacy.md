@@ -4,7 +4,7 @@
 
 | Data | Where it goes | Kept? |
 |---|---|---|
-| Your microphone audio | Leaves your computer only while push-to-talk is held (or an automatic turn mode is on) during a session you started. Computer → your gateway → ElevenLabs speech-to-text. With **Uzbek speech recognition: Gapi** chosen (my language Uzbek, push-to-talk, not with your own keys), each push-to-talk turn goes instead from the gateway to Gapi as one uploaded recording. | Not stored by LiveBridge. The gateway deletes each turn at Gapi as soon as it is answered (see below). |
+| Your microphone audio | Leaves your computer only while push-to-talk is held (or an automatic turn mode is on) during a session you started. Computer → your gateway → ElevenLabs speech-to-text. With **Uzbek speech recognition: Gapi** chosen (my language Uzbek, push-to-talk, not with your own keys), each push-to-talk turn goes instead from the gateway to Gapi as one uploaded recording. | Not stored by LiveBridge. With Gapi: removed from Gapi's API as soon as it is answered, but kept by Gapi itself for its usual 30 days (see below). |
 | Meeting app audio (the other participant) | Only the processes you selected, only during a session. Computer → gateway → ElevenLabs speech-to-text. | Not stored by LiveBridge. |
 | Transcripts and translations | Gateway → Gemini (translation) → ElevenLabs (speech synthesis) → back to the computer. Shown as captions. | In RAM only; gone when the session or app closes. The last 4 turns per direction are sent with each translation request as context. |
 | Gateway access token | macOS login Keychain; on Windows the Credential Manager. | Until you change it. |

@@ -76,8 +76,9 @@ rad etsa, ovozni Voice Library'dan «My Voices»ga qo'shing va u yerda ko'rsatil
 ishlatmoqchi bo'lsangiz, shu ikki qatorga uning ID'sini qo'ying yoki ovozni ilovaning o'zida tanlang (2-bo'lim,
 «Ovozlar»). Suhbatdoshning ovozi hech qachon klonlanmaydi.
 Ixtiyoriy: `GAPI_API_KEY` — Gapi tokeni (console.gapi.uz, «API tokens»). Bo'lsa, ilovada «O'zbekcha nutqni tanish:
-Gapi» tanlangan sessiyalarda o'zbekcha «Bosib turib gapirish» gaplarini Gapi taniydi; har gap javobdan so'ng Gapi'dan
-o'chiriladi. Bo'sh bo'lsa — hammasi ElevenLabs'da.
+Gapi» tanlangan sessiyalarda o'zbekcha «Bosib turib gapirish» gaplarini Gapi taniydi. Har gap javobdan so'ng Gapi
+API'sidan o'chiriladi, lekin Gapi yozuv va matnni o'zida odatdagi 30 kun saqlaydi. Gapi biror gapga javob bermasa,
+o'sha sessiyaning qolgan gaplarini ElevenLabs taniydi. Bo'sh bo'lsa — hammasi ElevenLabs'da.
 Kalitsiz sinab ko'rish: `.env` da `PROVIDER_MODE=fake` (soxta matn va signal ovozi — tarjima emas).
 
 Serverga joylash: `docs/deployment.md`.
