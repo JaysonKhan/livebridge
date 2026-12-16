@@ -65,6 +65,7 @@ class SetupState {
     this.accessToken = '',
     this.translationModel = '',
     this.keyterms = '',
+    this.uzStt = UzStt.elevenlabs,
     this.voices = const {},
     this.micPermission = 'undetermined',
     this.lostDevices = const [],
@@ -97,6 +98,9 @@ class SetupState {
 
   /// The names and terms field as typed: commas or line breaks between terms ([parseKeyterms]).
   final String keyterms;
+
+  /// Who recognises Uzbek speech, chosen in Language and mode while my language is Uzbek.
+  final UzStt uzStt;
 
   /// The voices chosen in each connection mode: the lists differ, so the choice is remembered per mode.
   final Map<ConnectionMode, VoiceChoice> voices;
@@ -131,6 +135,7 @@ class SetupState {
     String? accessToken,
     String? translationModel,
     String? keyterms,
+    UzStt? uzStt,
     Map<ConnectionMode, VoiceChoice>? voices,
     String? micPermission,
     List<LostDevice>? lostDevices,
@@ -154,6 +159,7 @@ class SetupState {
     accessToken: accessToken ?? this.accessToken,
     translationModel: translationModel ?? this.translationModel,
     keyterms: keyterms ?? this.keyterms,
+    uzStt: uzStt ?? this.uzStt,
     voices: voices ?? this.voices,
     micPermission: micPermission ?? this.micPermission,
     lostDevices: lostDevices ?? this.lostDevices,
@@ -208,6 +214,8 @@ class SetupState {
     outVoiceId: voicesFor(connection).outId,
     inVoiceId: voicesFor(connection).inId,
     keyterms: parseKeyterms(keyterms),
+    // The gateway spends its own Gapi key only on its own sessions, never on one paid with the user's keys.
+    uzStt: connection == ConnectionMode.keys ? UzStt.elevenlabs : uzStt,
   );
 }
 
@@ -253,6 +261,7 @@ class SetupNotifier extends Notifier<SetupState> {
         accessToken: saved['accessToken'] as String?,
         translationModel: saved['translationModel'] as String?,
         keyterms: (saved['keyterms'] as List?)?.whereType<String>().join(', '),
+        uzStt: parseWire(UzStt.values, saved['uzStt']),
         voices: {
           for (final mode in ConnectionMode.values)
             mode: VoiceChoice(
@@ -351,6 +360,7 @@ class SetupNotifier extends Notifier<SetupState> {
   void setAccessToken(String v) => state = state.copyWith(accessToken: v);
   void setTranslationModel(String v) => state = state.copyWith(translationModel: v);
   void setKeyterms(String v) => state = state.copyWith(keyterms: v);
+  void setUzStt(UzStt v) => state = state.copyWith(uzStt: v);
   void dismissNotice() => state = state.copyWith(lostDevices: const []);
 
   /// Saves preference keys; a failure shows up in the error strip.

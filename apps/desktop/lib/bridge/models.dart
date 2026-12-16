@@ -85,6 +85,17 @@ enum OutCommit implements Wire {
   final String wire;
 }
 
+/// Which service recognises Uzbek speech when my language is Uzbek. [gapi] takes push-to-talk turns only; automatic
+/// turns stay with ElevenLabs.
+enum UzStt implements Wire {
+  elevenlabs('elevenlabs'),
+  gapi('gapi');
+
+  const UzStt(this.wire);
+  @override
+  final String wire;
+}
+
 /// How a session is paid for. The saved preference `connectionMode` stores [name]; `start` sends [wire].
 enum ConnectionMode implements Wire {
   /// A signed-in account on the hosted gateway, paid from its balance.
@@ -261,6 +272,7 @@ class StartConfig {
     this.outVoiceId,
     this.inVoiceId,
     this.keyterms = const [],
+    this.uzStt = UzStt.elevenlabs,
     this.connection = ConnectionMode.gateway,
     this.elevenlabsApiKey,
     this.geminiApiKey,
@@ -288,6 +300,9 @@ class StartConfig {
 
   /// Names and terms said in the call, which speech recognition should expect and translation keep as written.
   final List<String> keyterms;
+
+  /// Who recognises Uzbek push-to-talk turns; the host asks for Gapi only while [myLang] is Uzbek.
+  final UzStt uzStt;
 
   final ConnectionMode connection;
 
@@ -317,6 +332,7 @@ class StartConfig {
     outVoiceId: outVoiceId,
     inVoiceId: inVoiceId,
     keyterms: keyterms,
+    uzStt: uzStt,
     connection: connection,
     elevenlabsApiKey: elevenlabsApiKey,
     geminiApiKey: geminiApiKey,
@@ -338,6 +354,7 @@ class StartConfig {
     'outVoiceId': outVoiceId,
     'inVoiceId': inVoiceId,
     'keyterms': keyterms,
+    'uzStt': uzStt.wire,
     'connection': connection.wire,
     'elevenlabsApiKey': elevenlabsApiKey,
     'geminiApiKey': geminiApiKey,

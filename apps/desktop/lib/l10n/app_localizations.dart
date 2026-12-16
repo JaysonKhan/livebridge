@@ -724,6 +724,24 @@ abstract class AppLocalizations {
   /// **'Google Meet, Zoom, names — comma-separated'**
   String get keytermsHint;
 
+  /// No description provided for @uzSttLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Uzbek speech recognition'**
+  String get uzSttLabel;
+
+  /// No description provided for @uzSttElevenLabsDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Text appears while you speak.'**
+  String get uzSttElevenLabsDesc;
+
+  /// No description provided for @uzSttGapiDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Understands Uzbek better. Works with push-to-talk; the text appears when you release the button.'**
+  String get uzSttGapiDesc;
+
   /// No description provided for @testDevicesTitle.
   ///
   /// In en, this message translates to:
@@ -1287,6 +1305,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This gateway can\'t change the mode during a session. Stop and start again to use the other mode.'**
   String get errModeSwitchUnsupported;
+
+  /// No description provided for @errGapiUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'This gateway can\'t use Gapi: ElevenLabs recognises Uzbek speech in this session.'**
+  String get errGapiUnsupported;
 
   /// No description provided for @showOriginal.
   ///

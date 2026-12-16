@@ -112,6 +112,7 @@ extension AppLocalizationsLabels on AppLocalizations {
     'no_microphone' => errNoMicrophone,
     'unsafe_route' => errUnsafeRoute,
     'mode_switch_unsupported' => errModeSwitchUnsupported,
+    'gapi_unsupported' => errGapiUnsupported,
     _ => null,
   };
 }

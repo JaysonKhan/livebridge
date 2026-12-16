@@ -207,6 +207,8 @@ class _LanguageAndMode extends ConsumerWidget {
     final names = ref.watch(languageNamesProvider(l.localeName)).value ?? const <String, String>{};
     final mode = ref.watch(setupProvider.select((s) => s.mode));
     final keyterms = ref.watch(setupProvider.select((s) => s.keyterms));
+    final uzStt = ref.watch(setupProvider.select((s) => s.uzStt));
+    final ownKeys = ref.watch(connectionProvider.select((s) => s.mode)) == ConnectionMode.keys;
     final notifier = ref.read(setupProvider.notifier);
     return SectionCard(
       title: l.sectionLanguageMode,
@@ -231,6 +233,25 @@ class _LanguageAndMode extends ConsumerWidget {
           ),
           const SizedBox(height: 12),
           ChoiceList<SessionMode>(options: modes, value: mode, onChanged: notifier.setMode),
+          // Offered only where Gapi can be used: Uzbek as my language, and not with the user's own keys.
+          if (myLang == 'uz' && !ownKeys) ...[
+            const SizedBox(height: 12),
+            Column(
+              key: const Key('uz-stt'),
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(l.uzSttLabel, style: Theme.of(context).textTheme.labelLarge),
+                ChoiceList<UzStt>(
+                  options: [
+                    ChoiceOption(UzStt.elevenlabs, 'ElevenLabs', l.uzSttElevenLabsDesc),
+                    ChoiceOption(UzStt.gapi, 'Gapi', l.uzSttGapiDesc),
+                  ],
+                  value: uzStt,
+                  onChanged: notifier.setUzStt,
+                ),
+              ],
+            ),
+          ],
           const SizedBox(height: 12),
           // Heard and translated as written: product names and people's names speech recognition would mishear.
           StateTextField(

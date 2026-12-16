@@ -128,7 +128,7 @@ List<String> describeStart(StartConfig config, SetupState setup) {
         '${config.myLang}→${config.targetLang} commit=${config.outCommit.wire} '
         'model=${config.translationModel ?? 'default'} '
         'voices=out:${config.outVoiceId == null ? 'default' : 'chosen'},in:${config.inVoiceId == null ? 'default' : 'chosen'} '
-        'terms=${config.keyterms.length}',
+        'terms=${config.keyterms.length} uzStt=${config.uzStt.wire}',
     'mic=${name(config.micUid)} headphones=${name(config.headphonesUid)} virtual-mic=${name(config.virtualMicUid)} '
         'sources=[${sources.join(', ')}]',
   ];

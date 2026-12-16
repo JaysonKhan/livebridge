@@ -365,6 +365,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get keytermsHint => 'Google Meet, Zoom, names — comma-separated';
 
   @override
+  String get uzSttLabel => 'Uzbek speech recognition';
+
+  @override
+  String get uzSttElevenLabsDesc => 'Text appears while you speak.';
+
+  @override
+  String get uzSttGapiDesc =>
+      'Understands Uzbek better. Works with push-to-talk; the text appears when you release the button.';
+
+  @override
   String get testDevicesTitle => 'Test your devices';
 
   @override
@@ -677,6 +687,9 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get errModeSwitchUnsupported =>
       'This gateway can\'t change the mode during a session. Stop and start again to use the other mode.';
+
+  @override
+  String get errGapiUnsupported => 'This gateway can\'t use Gapi: ElevenLabs recognises Uzbek speech in this session.';
 
   @override
   String get showOriginal => 'Show original';

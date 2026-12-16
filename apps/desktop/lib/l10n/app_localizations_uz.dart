@@ -368,6 +368,16 @@ class AppLocalizationsUz extends AppLocalizations {
   String get keytermsHint => 'Google Meet, Zoom, ismlar — vergul bilan ajrating';
 
   @override
+  String get uzSttLabel => 'O\'zbekcha nutqni tanish';
+
+  @override
+  String get uzSttElevenLabsDesc => 'Gapirayotganingizda matn chiqadi.';
+
+  @override
+  String get uzSttGapiDesc =>
+      'O\'zbekchani yaxshiroq tushunadi. «Bosib turib gapirish»da ishlaydi: matn tugmani qo\'yib yuborganingizda chiqadi.';
+
+  @override
   String get testDevicesTitle => 'Qurilmalarni sinash';
 
   @override
@@ -681,6 +691,10 @@ class AppLocalizationsUz extends AppLocalizations {
   @override
   String get errModeSwitchUnsupported =>
       'Bu gateway sessiya davomida rejimni almashtira olmaydi. Boshqa rejim uchun sessiyani to\'xtatib, qayta boshlang.';
+
+  @override
+  String get errGapiUnsupported =>
+      'Bu gateway Gapi\'ni ishlata olmaydi: bu sessiyada o\'zbekcha nutqni ElevenLabs taniydi.';
 
   @override
   String get showOriginal => 'Asl matnni ko\'rsatish';

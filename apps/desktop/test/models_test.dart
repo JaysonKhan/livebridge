@@ -161,6 +161,7 @@ void main() {
       'outVoiceId': 'voiceChosenOut01',
       'inVoiceId': null,
       'keyterms': ['Google Meet'],
+      'uzStt': 'elevenlabs',
       'connection': 'token',
       'elevenlabsApiKey': null,
       'geminiApiKey': null,

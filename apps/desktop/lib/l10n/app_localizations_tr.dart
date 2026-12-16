@@ -369,6 +369,15 @@ class AppLocalizationsTr extends AppLocalizations {
   String get keytermsHint => 'Google Meet, Zoom, adlar — virgülle ayırın';
 
   @override
+  String get uzSttLabel => 'Özbekçe konuşma tanıma';
+
+  @override
+  String get uzSttElevenLabsDesc => 'Siz konuşurken metin görünür.';
+
+  @override
+  String get uzSttGapiDesc => 'Özbekçeyi daha iyi anlar. Bas-konuş ile çalışır: metin düğmeyi bıraktığınızda görünür.';
+
+  @override
   String get testDevicesTitle => 'Cihazlarınızı test edin';
 
   @override
@@ -682,6 +691,10 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get errModeSwitchUnsupported =>
       'Bu gateway oturum sırasında modu değiştiremiyor. Modu değiştirmek için oturumu durdurup yeniden başlatın.';
+
+  @override
+  String get errGapiUnsupported =>
+      'Bu gateway Gapi\'yi kullanamıyor: bu oturumda Özbekçe konuşmayı ElevenLabs tanıyor.';
 
   @override
   String get showOriginal => 'Orijinali göster';

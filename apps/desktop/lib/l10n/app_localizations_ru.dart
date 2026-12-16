@@ -367,6 +367,16 @@ class AppLocalizationsRu extends AppLocalizations {
   String get keytermsHint => 'Google Meet, Zoom, имена — через запятую';
 
   @override
+  String get uzSttLabel => 'Распознавание узбекской речи';
+
+  @override
+  String get uzSttElevenLabsDesc => 'Текст появляется, пока вы говорите.';
+
+  @override
+  String get uzSttGapiDesc =>
+      'Лучше понимает узбекскую речь. Работает в режиме «Нажми и говори»: текст появляется, когда вы отпускаете кнопку.';
+
+  @override
   String get testDevicesTitle => 'Проверка устройств';
 
   @override
@@ -680,6 +690,10 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get errModeSwitchUnsupported =>
       'Этот шлюз не умеет менять режим во время сессии. Чтобы сменить режим, остановите сессию и начните заново.';
+
+  @override
+  String get errGapiUnsupported =>
+      'Этот шлюз не может использовать Gapi: в этой сессии узбекскую речь распознаёт ElevenLabs.';
 
   @override
   String get showOriginal => 'Показывать оригинал';
