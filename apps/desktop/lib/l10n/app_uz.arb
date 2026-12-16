@@ -203,6 +203,7 @@
   "talkBypass": "Tarjimasiz — mikrofon to'g'ridan-to'g'ri qo'ng'iroqda",
   "errModeSwitchUnsupported": "Bu gateway sessiya davomida rejimni almashtira olmaydi. Boshqa rejim uchun sessiyani to'xtatib, qayta boshlang.",
   "errGapiUnsupported": "Bu gateway Gapi'ni ishlata olmaydi: bu sessiyada o'zbekcha nutqni ElevenLabs taniydi.",
+  "errGapiUnavailable": "Gapi javob bermayapti: sessiya oxirigacha o'zbekcha nutqni ElevenLabs taniydi. Oxirgi gap yo'qolgan bo'lishi mumkin.",
   "showOriginal": "Asl matnni ko'rsatish",
   "showTranslated": "Tarjimani ko'rsatish",
   "captionsSmaller": "Subtitrlarni kichraytirish",

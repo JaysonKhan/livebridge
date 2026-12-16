@@ -1312,6 +1312,12 @@ abstract class AppLocalizations {
   /// **'This gateway can\'t use Gapi: ElevenLabs recognises Uzbek speech in this session.'**
   String get errGapiUnsupported;
 
+  /// No description provided for @errGapiUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Gapi isn\'t answering: ElevenLabs recognises Uzbek speech for the rest of this session. The last phrase may be lost.'**
+  String get errGapiUnavailable;
+
   /// No description provided for @showOriginal.
   ///
   /// In en, this message translates to:

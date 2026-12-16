@@ -203,6 +203,7 @@
   "talkBypass": "Çevirisiz — mikrofon doğrudan görüşmeye gidiyor",
   "errModeSwitchUnsupported": "Bu gateway oturum sırasında modu değiştiremiyor. Modu değiştirmek için oturumu durdurup yeniden başlatın.",
   "errGapiUnsupported": "Bu gateway Gapi'yi kullanamıyor: bu oturumda Özbekçe konuşmayı ElevenLabs tanıyor.",
+  "errGapiUnavailable": "Gapi yanıt vermiyor: oturumun geri kalanında Özbekçe konuşmayı ElevenLabs tanıyacak. Son cümle kaybolmuş olabilir.",
   "showOriginal": "Orijinali göster",
   "showTranslated": "Çeviriyi göster",
   "captionsSmaller": "Altyazıyı küçült",

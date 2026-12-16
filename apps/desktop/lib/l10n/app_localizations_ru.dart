@@ -696,6 +696,10 @@ class AppLocalizationsRu extends AppLocalizations {
       'Этот шлюз не может использовать Gapi: в этой сессии узбекскую речь распознаёт ElevenLabs.';
 
   @override
+  String get errGapiUnavailable =>
+      'Gapi не отвечает: до конца сессии узбекскую речь распознаёт ElevenLabs. Последняя фраза могла потеряться.';
+
+  @override
   String get showOriginal => 'Показывать оригинал';
 
   @override

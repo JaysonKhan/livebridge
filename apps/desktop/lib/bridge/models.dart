@@ -375,7 +375,8 @@ class StartConfig {
         'outVoiceId',
         'inVoiceId',
       }.contains(key))
-        key: value,
+        // An own-keys Start sends ElevenLabs for Uzbek speech; the Gapi choice stays saved for the gateway modes.
+        if (key != 'uzStt' || connection != ConnectionMode.keys) key: value,
   };
 }
 

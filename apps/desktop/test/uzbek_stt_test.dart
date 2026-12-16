@@ -30,6 +30,15 @@ void main() {
       expect(s.toConfig(ConnectionMode.account).uzStt, UzStt.gapi);
     });
 
+    test('an own-keys Start leaves the saved choice alone, so Gapi stays chosen for gateway sessions', () {
+      const s = SetupState(micUid: 'int-mic', headphonesUid: 'bt-out', uzStt: UzStt.gapi);
+      // As a Start builds it: the setup's config, then the connection's auth.
+      StartConfig started(ConnectionMode mode) => s.toConfig(mode).withAuth(connection: mode, gatewayUrl: 'https://g');
+      expect(started(ConnectionMode.keys).uzStt, UzStt.elevenlabs);
+      expect(started(ConnectionMode.keys).toSettingsMap().containsKey('uzStt'), isFalse);
+      expect(started(ConnectionMode.account).toSettingsMap()['uzStt'], 'gapi');
+    });
+
     test('the diagnostics start line says which recognises Uzbek speech', () {
       const s = SetupState(micUid: 'int-mic', headphonesUid: 'bt-out');
       expect(describeStart(s.toConfig(), s).first, contains('uzStt=elevenlabs'));
@@ -90,5 +99,14 @@ void main() {
     await tester.pump();
     expect(find.textContaining(en.errGapiUnsupported), findsOneWidget);
     expect(c.read(sessionProvider).error?.code, 'gapi_unsupported');
+  });
+
+  testWidgets('Gapi failed a turn: the session goes on with ElevenLabs and the message explains', (tester) async {
+    final c = await pumpApp(tester);
+    await push(readyState);
+    await push(const ErrorEvent(code: 'gapi_unavailable', message: 'raw', direction: 'out'));
+    await tester.pump();
+    expect(find.textContaining(en.errGapiUnavailable), findsOneWidget);
+    expect(c.read(sessionProvider).error?.code, 'gapi_unavailable');
   });
 }

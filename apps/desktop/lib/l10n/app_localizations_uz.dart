@@ -697,6 +697,10 @@ class AppLocalizationsUz extends AppLocalizations {
       'Bu gateway Gapi\'ni ishlata olmaydi: bu sessiyada o\'zbekcha nutqni ElevenLabs taniydi.';
 
   @override
+  String get errGapiUnavailable =>
+      'Gapi javob bermayapti: sessiya oxirigacha o\'zbekcha nutqni ElevenLabs taniydi. Oxirgi gap yo\'qolgan bo\'lishi mumkin.';
+
+  @override
   String get showOriginal => 'Asl matnni ko\'rsatish';
 
   @override

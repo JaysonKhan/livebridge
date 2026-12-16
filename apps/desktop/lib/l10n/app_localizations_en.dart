@@ -692,6 +692,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errGapiUnsupported => 'This gateway can\'t use Gapi: ElevenLabs recognises Uzbek speech in this session.';
 
   @override
+  String get errGapiUnavailable =>
+      'Gapi isn\'t answering: ElevenLabs recognises Uzbek speech for the rest of this session. The last phrase may be lost.';
+
+  @override
   String get showOriginal => 'Show original';
 
   @override

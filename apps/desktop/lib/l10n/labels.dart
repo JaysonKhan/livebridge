@@ -113,6 +113,7 @@ extension AppLocalizationsLabels on AppLocalizations {
     'unsafe_route' => errUnsafeRoute,
     'mode_switch_unsupported' => errModeSwitchUnsupported,
     'gapi_unsupported' => errGapiUnsupported,
+    'gapi_unavailable' => errGapiUnavailable,
     _ => null,
   };
 }

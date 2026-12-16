@@ -697,6 +697,10 @@ class AppLocalizationsTr extends AppLocalizations {
       'Bu gateway Gapi\'yi kullanamıyor: bu oturumda Özbekçe konuşmayı ElevenLabs tanıyor.';
 
   @override
+  String get errGapiUnavailable =>
+      'Gapi yanıt vermiyor: oturumun geri kalanında Özbekçe konuşmayı ElevenLabs tanıyacak. Son cümle kaybolmuş olabilir.';
+
+  @override
   String get showOriginal => 'Orijinali göster';
 
   @override

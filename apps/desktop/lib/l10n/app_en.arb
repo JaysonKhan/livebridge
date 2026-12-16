@@ -422,6 +422,7 @@
   "talkBypass": "No translation — your microphone goes straight to the call",
   "errModeSwitchUnsupported": "This gateway can't change the mode during a session. Stop and start again to use the other mode.",
   "errGapiUnsupported": "This gateway can't use Gapi: ElevenLabs recognises Uzbek speech in this session.",
+  "errGapiUnavailable": "Gapi isn't answering: ElevenLabs recognises Uzbek speech for the rest of this session. The last phrase may be lost.",
   "showOriginal": "Show original",
   "showTranslated": "Show translated",
   "captionsSmaller": "Smaller captions",
