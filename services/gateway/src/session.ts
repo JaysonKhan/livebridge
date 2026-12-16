@@ -3,6 +3,7 @@
 import type { RawData, WebSocket } from "ws";
 import {
   decodeFrame,
+  FEATURE_STT_GAPI,
   FrameError,
   parseClientMessage,
   type ClientMessage,
@@ -278,6 +279,7 @@ export class Session {
           voiceId: message.voices?.[direction],
           glossary,
           keyterms,
+          uzbekStt: message.uzbek_stt,
           echo: this.echo,
           log,
           emit: (m) => this.send(m),
@@ -301,6 +303,7 @@ export class Session {
       session: id,
       out: this.pipelines.get("out")?.ready,
       in: this.pipelines.get("in")?.ready,
+      uzbek_stt: message.uzbek_stt && factory.gapiStt ? message.uzbek_stt : "default",
     });
     this.announce();
     // Once, after the first announcement; later announcements are provider state changes, not news about money.
@@ -346,7 +349,7 @@ export class Session {
       providers: { ...factory.names, mock: factory.mock },
       directions: { out: describe("out"), in: describe("in") },
       max_session_seconds: config.MAX_SESSION_MINUTES * 60,
-      features: ["turn.mode"],
+      features: factory.gapiStt ? ["turn.mode", FEATURE_STT_GAPI] : ["turn.mode"],
     });
   }
 

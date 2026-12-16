@@ -124,7 +124,14 @@ export function createGateway({
     config.PROVIDER_MODE === "real"
       ? createRealProviders(
           // The excluded categories trim the service account's list; a caller's own list is that whole account.
-          { ...config, ELEVENLABS_API_KEY: keys.elevenlabs, GEMINI_API_KEY: keys.gemini, voicesExcludedCategories: [] },
+          // The gateway's own Gapi key is not spent on a session that brings its own keys.
+          {
+            ...config,
+            ELEVENLABS_API_KEY: keys.elevenlabs,
+            GEMINI_API_KEY: keys.gemini,
+            GAPI_API_KEY: "",
+            voicesExcludedCategories: [],
+          },
           log,
         )
       : factory,

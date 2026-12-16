@@ -37,6 +37,8 @@ export interface PipelineDeps {
   glossary: { source: string; target: string }[];
   /** Words speech-to-text listens for (`session.configure` `keyterms`). */
   keyterms: readonly string[];
+  /** `session.configure` `uzbek_stt`: `"gapi"` sends this direction's Uzbek hold-to-talk turns to Gapi. */
+  uzbekStt?: "gapi";
   /** Shared by both directions of a session; absent = our own speech coming back is not filtered. */
   echo?: EchoGuard;
   log: Logger;
@@ -289,8 +291,12 @@ export class DirectionPipeline {
   }
 
   private createStt(commit: CommitStrategy): StreamingSTT {
-    const session = this.deps.factory.stt({
-      language: this.deps.config.source_lang,
+    const { factory, config, uzbekStt } = this.deps;
+    // Gapi answers whole uploaded turns, so it takes only turns the client ends itself; a `turn.mode` swap therefore
+    // moves the direction between Gapi and the realtime session.
+    const gapi = uzbekStt === "gapi" && config.source_lang === "uz" && commit === "manual" ? factory.gapiStt : undefined;
+    const session = (gapi ?? factory.stt).call(factory, {
+      language: config.source_lang,
       commit,
       keyterms: this.deps.keyterms,
       events: {

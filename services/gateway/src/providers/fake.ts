@@ -24,6 +24,8 @@ export interface FakeOptions {
   speechRms?: number;
   /** Make `open()` of the given provider fail, to exercise unavailable-provider paths. */
   failOpen?: { stt?: boolean; tts?: boolean };
+  /** Offer a fake Gapi too: no partials, and placeholders that read `fake gapi transcript …`. */
+  gapi?: boolean;
 }
 
 const SPEECH_RMS = 500;
@@ -64,11 +66,14 @@ class FakeSTT implements StreamingSTT {
   private segment = 0;
   /** Moved on by fence(): a commit answered after it belongs to an older generation and is never delivered. */
   private epoch = 0;
+  /** Stands in for Gapi: a turn is answered only when committed, with no partials before it. */
+  private readonly upload: boolean;
 
-  constructor(options: SttOptions, fake: FakeOptions, counter: { n: number }) {
+  constructor(options: SttOptions, fake: FakeOptions, counter: { n: number }, upload = false) {
     this.options = options;
     this.fake = fake;
     this.counter = counter;
+    this.upload = upload;
   }
 
   async open() {
@@ -87,7 +92,7 @@ class FakeSTT implements StreamingSTT {
     if (rms(pcm) >= (this.fake.speechRms ?? SPEECH_RMS)) {
       this.speechMs += ms;
       this.silenceMs = 0;
-      if (this.speechMs >= this.partialAt) {
+      if (!this.upload && this.speechMs >= this.partialAt) {
         this.partialAt += PARTIAL_EVERY_MS;
         // A partial that has not been delivered by the time the segment commits is dropped, as a real
         // recogniser would not report a hypothesis for speech it has already finalised.
@@ -111,7 +116,7 @@ class FakeSTT implements StreamingSTT {
     this.discardPending();
     const text = spoke
       ? (this.fake.transcripts?.shift() ??
-        `fake transcript ${++this.counter.n} (${ms} ms)`)
+        `${this.upload ? "fake gapi" : "fake"} transcript ${++this.counter.n} (${ms} ms)`)
       : "";
     const epoch = this.epoch;
     this.later(() => epoch === this.epoch && this.options.events.onCommitted(text));
@@ -258,6 +263,7 @@ export function createFakeProviders(fake: FakeOptions = {}): ProviderFactory {
     names: { stt: "fake-stt", translation: "fake-translator", tts: "fake-tts" },
     synthSampleRate,
     stt: (options) => new FakeSTT(options, fake, counter),
+    ...(fake.gapi && { gapiStt: (options) => new FakeSTT(options, fake, counter, true) }),
     translator: () => new FakeTranslator(fake),
     tts: (options) => new FakeTTS(options, fake, synthSampleRate),
     voices: async () => FAKE_VOICES,

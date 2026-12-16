@@ -995,6 +995,76 @@ test("session.ready lists the optional messages this gateway accepts", async () 
   assert.deepEqual(ready.features, ["turn.mode"]);
 });
 
+// ---- Uzbek speech-to-text by Gapi: hold-to-talk turns of an Uzbek direction, when the client asks ----
+
+/** Fake providers (with Gapi) that record which speech-to-text each session was built from. */
+function sttChoiceFactory() {
+  const inner = createFakeProviders({ delayMs: 2, gapi: true });
+  const built: string[] = [];
+  const factory: ProviderFactory = {
+    ...inner,
+    stt: (options) => (built.push(`default ${options.language} ${options.commit}`), inner.stt(options)),
+    gapiStt: (options) => (built.push(`gapi ${options.language} ${options.commit}`), inner.gapiStt!(options)),
+  };
+  return { built, factory };
+}
+
+test("uzbek_stt gapi: an Uzbek hold-to-talk direction uses Gapi; an automatic Uzbek direction does not", async () => {
+  const { built, factory } = sttChoiceFactory();
+  const { base } = await start({ factory });
+  const client = await TestClient.connect(base);
+  await client.configure({ uzbek_stt: "gapi", in: { source_lang: "uz", target_lang: "en" } });
+  assert.deepEqual(built.sort(), ["default uz vad", "gapi uz manual"]);
+  await pushToTalk(client, 1);
+  const final = await client.message("caption.final");
+  assert.equal(final.direction, "out");
+  assert.match(final.text, /^fake gapi transcript/);
+  await client.message("translation.final");
+});
+
+test("uzbek_stt gapi: a hold-to-talk direction that is not Uzbek, or a session that did not ask, keeps the default", async () => {
+  const { built, factory } = sttChoiceFactory();
+  const { base } = await start({ factory, env: { MAX_SESSIONS: "2" } });
+  const asked = await TestClient.connect(base);
+  await asked.configure({ uzbek_stt: "gapi", out: { source_lang: "ru" } });
+  const plain = await TestClient.connect(base);
+  await plain.configure();
+  assert.deepEqual(built.sort(), ["default en vad", "default en vad", "default ru manual", "default uz manual"]);
+});
+
+test("uzbek_stt gapi: turn.mode to automatic keeps the turn Gapi is answering, then speech goes to the default", async () => {
+  const { built, factory } = sttChoiceFactory();
+  const { base } = await start({ factory });
+  const client = await TestClient.connect(base);
+  await client.configure({ uzbek_stt: "gapi", in: { enabled: false } });
+  const next = await pushToTalk(client, 1);
+  client.send({ v: 1, type: "turn.mode", direction: "out", commit: "vad" });
+  const held = await client.message("caption.final");
+  assert.match(held.text, /^fake gapi transcript/);
+  await client.message("translation.final");
+  await client.sync();
+  client.send({ v: 1, type: "capture.start", direction: "out", generation: 1 });
+  const after = client.sendAudio("out", 1, speech(600), next);
+  client.sendAudio("out", 1, silence(400), after);
+  await client.waitFor(
+    (c) => c.messages.filter((m) => m.type === "caption.final").length === 2,
+    "the automatic turn",
+  );
+  const finals = client.messages.flatMap((m) => (m.type === "caption.final" ? [m.text] : []));
+  assert.match(finals[1]!, /^fake transcript/);
+  assert.deepEqual(built, ["gapi uz manual", "default uz vad"]);
+  assert.deepEqual(errors(client), []);
+});
+
+test("session.ready lists stt.gapi when the gateway can recognise Uzbek turns with Gapi", async () => {
+  const { base, logLines } = await start({ fake: { gapi: true } });
+  const client = await TestClient.connect(base);
+  const ready = await client.configure({ uzbek_stt: "gapi" });
+  assert.deepEqual(ready.features, ["turn.mode", "stt.gapi"]);
+  const logged = logLines.map((line) => JSON.parse(line)).find((l) => l.event === "session.ready");
+  assert.equal(logged?.uzbek_stt, "gapi");
+});
+
 test("turn.mode before session.ready or for a disabled direction is bad_state", async () => {
   const { base } = await start();
   const client = await TestClient.connect(base);

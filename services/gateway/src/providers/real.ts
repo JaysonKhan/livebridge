@@ -3,6 +3,7 @@ import type { Logger } from "../log.ts";
 import { ElevenLabsRealtimeSTT } from "./elevenlabs-stt.ts";
 import { ElevenLabsDialogueTTS } from "./elevenlabs-tts.ts";
 import { listElevenLabsVoices } from "./elevenlabs-voices.ts";
+import { GapiTurnSTT } from "./gapi-stt.ts";
 import { GeminiTranslator } from "./gemini.ts";
 import type { ProviderFactory } from "./types.ts";
 
@@ -28,6 +29,17 @@ export function createRealProviders(
         },
         options,
       ),
+    ...(config.GAPI_API_KEY && {
+      gapiStt: (options) =>
+        new GapiTurnSTT(
+          {
+            apiKey: config.GAPI_API_KEY,
+            baseUrl: config.GAPI_BASE_URL,
+            onDeleteFailed: (code) => log.warn("gapi.delete_failed", { code }),
+          },
+          options,
+        ),
+    }),
     translator: () =>
       new GeminiTranslator({
         apiKey: config.GEMINI_API_KEY,

@@ -1033,6 +1033,34 @@ test("end to end on the real adapters (mock servers): one push-to-talk turn thro
     assert.ok(!log.includes(forbidden), `log leaked ${forbidden}`);
 });
 
+test("end to end on the real adapters (mock servers): with uzbek_stt gapi an Uzbek hold-to-talk turn is transcribed by Gapi and deleted there", async () => {
+  const mockGapi = await gapi({ answers: ["Salom, Google Meet'da ko'rishamiz"] });
+  const { el, client, logLines } = await realStack(
+    { transcripts: ["the realtime session must not be asked"] },
+    { "gemini-3.5-flash-lite": { pieces: ["Hello, see you on Google Meet"] } },
+    { GAPI_API_KEY: MOCK_GAPI_KEY, GAPI_BASE_URL: mockGapi.base },
+  );
+  const ready = await client.configure({ uzbek_stt: "gapi", keyterms: ["Google Meet"] });
+  assert.deepEqual(ready.features, ["turn.mode", "stt.gapi"]);
+  assert.deepEqual([ready.directions.out.ready, ready.directions.in.ready], [true, true]);
+  // Only the automatic direction opened a realtime speech-to-text session.
+  assert.deepEqual(
+    el.stt.queries.map((q) => `${q.get("language_code")}/${q.get("commit_strategy")}`),
+    ["en/vad"],
+  );
+  client.send({ v: 1, type: "capture.start", direction: "out", generation: 1 });
+  client.sendAudio("out", 1, speech(500));
+  client.send({ v: 1, type: "turn.commit", direction: "out" });
+  assert.equal((await client.message("caption.final")).text, "Salom, Google Meet'da ko'rishamiz");
+  assert.equal((await client.message("translation.final")).text, "Hello, see you on Google Meet");
+  assert.equal(mockGapi.requests.length, 1);
+  assert.deepEqual(mockGapi.requests[0]!.vocabulary, ["Google Meet"]);
+  await until(() => mockGapi.deleted.length === 1, "the turn deleted at Gapi");
+  const log = logLines.join("\n");
+  assert.ok(!log.includes(MOCK_GAPI_KEY), "log leaked the Gapi key");
+  assert.ok(!log.includes("Salom"), "log leaked a transcript");
+});
+
 test("own keys on the real adapters (mock servers): speech-to-text, translation, synthesis and the key's voice list use the caller's keys, never the gateway's", async () => {
   const OWN_ELEVENLABS = "own-elevenlabs-key-0123456789";
   const OWN_GEMINI = "own-gemini-key-0123456789abcd";
@@ -1040,6 +1068,7 @@ test("own keys on the real adapters (mock servers): speech-to-text, translation,
   const el = await eleven({ apiKey: OWN_ELEVENLABS, transcripts: ["Salom, ishlar qalay?"], voicePages: VOICE_PAGES });
   const gm = await startMockGemini({ "gemini-3.5-flash-lite": { pieces: ["Hello, ", "how are you?"] } }, OWN_GEMINI);
   cleanup.push(() => gm.close());
+  const ownKeysGapi = await gapi();
   const { base, gateway, logLines } = await startGateway({
     env: {
       PROVIDER_MODE: "real",
@@ -1049,6 +1078,9 @@ test("own keys on the real adapters (mock servers): speech-to-text, translation,
       ELEVENLABS_BASE_URL: el.base,
       GEMINI_API_KEY: MOCK_GEMINI_KEY,
       GEMINI_BASE_URL: gm.base,
+      // The gateway's own Gapi key is never spent on someone else's keys.
+      GAPI_API_KEY: MOCK_GAPI_KEY,
+      GAPI_BASE_URL: ownKeysGapi.base,
       MAX_KEYS_SESSIONS: "1",
       // Left out of the gateway's own list only: a caller's own list is that whole account.
       VOICES_EXCLUDED_CATEGORIES: "cloned, generated",
@@ -1062,8 +1094,9 @@ test("own keys on the real adapters (mock servers): speech-to-text, translation,
   });
   assert.equal(issued.status, 201);
   const client = await TestClient.open(base, issued.body.token!);
-  const ready = await client.configure();
+  const ready = await client.configure({ uzbek_stt: "gapi" });
   assert.deepEqual([ready.directions.out.ready, ready.directions.in.ready], [true, true]);
+  assert.deepEqual(ready.features, ["turn.mode"]);
   client.send({ v: 1, type: "capture.start", direction: "out", generation: 1 });
   client.sendAudio("out", 1, speech(500));
   client.send({ v: 1, type: "turn.commit", direction: "out" });
@@ -1086,6 +1119,7 @@ test("own keys on the real adapters (mock servers): speech-to-text, translation,
   onlyOwn("synthesis", el.tts.apiKeys, OWN_ELEVENLABS, 2);
   onlyOwn("voice list", el.voices.requests.map((r) => r.apiKey), OWN_ELEVENLABS, 2);
   onlyOwn("translation", gm.requests.map((r) => r.apiKey), OWN_GEMINI, 1);
+  assert.equal(ownKeysGapi.requests.length, 0);
   const log = logLines.join("\n");
   for (const key of [OWN_ELEVENLABS, OWN_GEMINI]) assert.ok(!log.includes(key), "log leaked a key");
 });

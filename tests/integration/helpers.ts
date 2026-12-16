@@ -283,6 +283,7 @@ export class TestClient {
       voices?: { out?: string; in?: string };
       glossary?: { source: string; target: string }[];
       keyterms?: string[];
+      uzbek_stt?: "gapi";
     } = {},
   ) {
     this.send({
@@ -315,6 +316,7 @@ export class TestClient {
       voices: overrides.voices,
       glossary: overrides.glossary,
       keyterms: overrides.keyterms,
+      uzbek_stt: overrides.uzbek_stt,
     } as ClientMessage);
     return this.message("session.ready");
   }

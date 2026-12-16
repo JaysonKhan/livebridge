@@ -121,6 +121,8 @@ export interface ProviderFactory {
   readonly names: { stt: string; translation: string; tts: string };
   readonly synthSampleRate: number;
   stt(options: SttOptions): StreamingSTT;
+  /** Gapi's speech-to-text by upload, for Uzbek `manual` turns; present only when this factory can reach Gapi. */
+  gapiStt?(options: SttOptions): StreamingSTT;
   translator(): StreamingTranslator;
   tts(options: TtsOptions): StreamingTTS;
   /**

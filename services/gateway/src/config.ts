@@ -66,6 +66,13 @@ const schema = z
     /** Comma-separated voice categories (`cloned`, `generated`, ...) left out of `GET /v1/voices`. */
     VOICES_EXCLUDED_CATEGORIES: z.string().default(""),
 
+    /**
+     * Gapi speech-to-text for Uzbek hold-to-talk turns, used when a session asks for it (`uzbek_stt`). Empty = off.
+     * Never used for an own-keys session.
+     */
+    GAPI_API_KEY: z.string().default(""),
+    GAPI_BASE_URL: z.string().url().default("https://console.gapi.uz"),
+
     TRANSLATION_PROVIDER: z.literal("gemini").default("gemini"),
     GEMINI_API_KEY: z.string().default(""),
     GEMINI_BASE_URL: z
