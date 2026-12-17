@@ -1,6 +1,6 @@
 # LiveBridge AI — implementation status
 
-**Updated:** 2026-12-16 (release 1.2.4, Windows only: the Uzbek speech choice ElevenLabs / Gapi, gateway deployed with Gapi; release 1.2.3, Windows only — macOS stays on 1.2.2 until a Mac is available: Names and terms field, loudspeaker warning, VB-CABLE and device-error fixes; gateway deployed with them; development moved to a Windows PC, see Environment; release 1.2.2: review fixes for sign-in refresh, billing and session slots; 1.2.1: problem reports, hold / automatic switch) · **Spec:** `livebridge_ai_claude_implementation.md` v1.0
+**Updated:** 2026-12-17 (release 1.2.5, Windows only: setup as a four-step checklist; release 1.2.4, Windows only: the Uzbek speech choice ElevenLabs / Gapi, gateway deployed with Gapi; release 1.2.3, Windows only — macOS stays on 1.2.2 until a Mac is available: Names and terms field, loudspeaker warning, VB-CABLE and device-error fixes; gateway deployed with them; development moved to a Windows PC, see Environment; release 1.2.2: review fixes for sign-in refresh, billing and session slots; 1.2.1: problem reports, hold / automatic switch) · **Spec:** `livebridge_ai_claude_implementation.md` v1.0
 
 ## Where it stands
 
@@ -20,11 +20,11 @@ real audio; the gateway runs on the server behind HTTPS (since 2026-11-26) but n
 translation quality or the cloned voice; all test speech so far was synthetic. By the spec's definition
 (M0–M4 on real hardware with real calls) **the MVP is not accepted yet**.
 
-**Not released — branch `ux-setup-checklist` (2026-12-16):** the setup panel as a four-step checklist (language and
+**Released in 1.2.5 (Windows, 2026-12-17):** the setup panel as a four-step checklist (language and
 mode, devices, meeting app, connection) with a status per step; one meeting app at a time, with what to pick in Zoom or
 Meet; a "wearing headphones?" question; a Start blocker opens its step; the error strip reads as a sentence with the
 code below. Design `docs/specs/2026-12-16-setup-checklist-design.md`, plan `docs/plans/2026-12-16-setup-checklist.md`.
-Checked with tests and headless renders only, not in the running app yet.
+Checked with tests and headless renders before the release; not yet seen in the running app.
 
 ## Blockers — what is needed from the owner
 
